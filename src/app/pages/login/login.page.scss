@@ -27,6 +27,15 @@ ion-card {
   border-radius: 40px;
 }
 
+ion-item {
+  display: flex;
+  align-items: center;
+  --background: #fff;
+  border: solid 1px;
+  border-color: #000000;
+  border-radius: 20px;
+}
+
 ion-button {
   font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
   padding: 3%;
@@ -38,18 +47,15 @@ ion-button {
 
 .colorlogin {
   font-size: 45px;
-  color: rgb(255, 234, 0);
   text-shadow: 
-    1px 1px 0 black,
+    1px 1px 0 rgb(0, 0, 0),
     -1px 1px 0 black,
     1px -1px 0 black,
     -1px -1px 0 black;
 }
 
 .label-texto {
-  font-size: 15px; /* Tamaño del texto */
+  font-size: 15px;
   font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-  color: #000000; /* Color del texto */
-  top: -12px; /* Ajuste vertical de la etiqueta */
-  left: 12px; /* Ajuste horizontal de la etiqueta */
+  color: #000000;
 }
