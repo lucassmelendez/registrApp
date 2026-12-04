@@ -15,8 +15,10 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from .permissions import IsLoggedIn
 from .models import PasswordResetCode, alumno, profesor
 
 MIN_PASSWORD_LENGTH = 6
@@ -64,7 +66,7 @@ def _find_user(correo: str):
 
 
 TOKEN_SALT = 'registrapp-auth'
-TOKEN_MAX_AGE = 8 * 60 * 60  # seconds
+TOKEN_MAX_AGE = settings.TOKEN_MAX_AGE  # seconds
 
 
 def make_token(tipo: str, user_id: int) -> str:
@@ -103,7 +105,7 @@ def _err(msg, code=status.HTTP_400_BAD_REQUEST):
 
 @api_view(['POST'])
 @authentication_classes([])
-@permission_classes([])
+@permission_classes([AllowAny])
 def registro(request):
     d = request.data
     nombre = str(d.get('nombre') or '').strip()
@@ -141,7 +143,7 @@ def registro(request):
 
 @api_view(['POST'])
 @authentication_classes([])
-@permission_classes([])
+@permission_classes([AllowAny])
 def login(request):
     correo = normalizar_correo(request.data.get('correo'))
     password = request.data.get('password')
@@ -161,7 +163,7 @@ def login(request):
 
 @api_view(['POST'])
 @authentication_classes([])
-@permission_classes([])
+@permission_classes([AllowAny])
 def correo_existe(request):
     correo = normalizar_correo(request.data.get('correo'))
     return Response({'existe': bool(correo) and _find_user(correo)[0] is not None})
@@ -169,7 +171,7 @@ def correo_existe(request):
 
 @api_view(['POST'])
 @authentication_classes([])
-@permission_classes([])
+@permission_classes([AllowAny])
 def restablecer_solicitar(request):
     correo = normalizar_correo(request.data.get('correo'))
     tipo, _obj = _find_user(correo) if correo else (None, None)
@@ -199,7 +201,7 @@ def restablecer_solicitar(request):
 
 @api_view(['POST'])
 @authentication_classes([])
-@permission_classes([])
+@permission_classes([AllowAny])
 def restablecer_confirmar(request):
     correo = normalizar_correo(request.data.get('correo'))
     codigo = str(request.data.get('codigo') or '').strip()
@@ -228,3 +230,15 @@ def restablecer_confirmar(request):
     reset.used = True
     reset.save(update_fields=['used'])
     return Response({'mensaje': 'Contraseña actualizada correctamente.'})
+
+
+@api_view(['GET'])
+@permission_classes([IsLoggedIn])
+def yo(request):
+    """Current session: same payload as login, for any valid token."""
+    tipo = request.user.tipo
+    modelo = alumno if tipo == 'alumno' else profesor
+    obj = modelo.objects.filter(id=request.user.id).first()
+    if obj is None:
+        return _err('Sesión inválida o vencida.', status.HTTP_401_UNAUTHORIZED)
+    return Response({'tipo': tipo, 'usuario': _usuario_payload(tipo, obj)})

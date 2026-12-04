@@ -164,3 +164,13 @@ if EMAIL_HOST:
 else:
     EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'RegistrApp <no-reply@registrapp.local>')
+
+
+# Token auth: every endpoint requires a valid Bearer token unless it opts out.
+TOKEN_MAX_AGE = int(os.environ.get('DJANGO_TOKEN_MAX_AGE_DAYS', '30')) * 24 * 60 * 60  # seconds
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['API.permissions.BearerTokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['API.permissions.IsProfesor'],
+    'EXCEPTION_HANDLER': 'API.permissions.exception_handler',
+}

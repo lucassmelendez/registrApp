@@ -1,6 +1,7 @@
 import re
 from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth.hashers import check_password
 from django.core import mail
@@ -10,6 +11,7 @@ from django.urls import Resolver404, resolve
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from .auth_views import make_token
 from .models import Asistencia, PasswordResetCode, alumno, materias, profesor
 
 REGISTRO = '/api/auth/registro/'
@@ -179,9 +181,14 @@ class ResetTests(TestCase):
         self.assertEqual(r.status_code, 400)
 
 
+def bearer(tipo, uid):
+    return {'HTTP_AUTHORIZATION': 'Bearer ' + make_token(tipo, uid)}
+
+
 class ListadosTests(TestCase):
     def setUp(self):
         self.c = APIClient()
+        self.c.credentials(**bearer('profesor', 1))
 
     def test_listados_nunca_exponen_passwords(self):
         a = alumno.objects.create(nombre='A', apellido='B', edad=20, correo='a@duocuc.cl',
@@ -206,12 +213,12 @@ class ListadosTests(TestCase):
         self.assertEqual(a.correo, 'n@duocuc.cl')
 
     def test_delete_alumno_requires_professor_token(self):
-        from .auth_views import make_token
         a = alumno.objects.create(nombre='A', apellido='B', edad=20, correo='a@duocuc.cl', password='p')
         url = f'/api/alumno/{a.id}/'
-        self.assertEqual(self.c.delete(url).status_code, 403)
-        self.assertEqual(self.c.delete(url, HTTP_AUTHORIZATION='Bearer basura').status_code, 403)
-        self.assertEqual(self.c.delete(url, HTTP_AUTHORIZATION='Bearer ' + make_token('alumno', a.id)).status_code, 403)
+        anon = APIClient()
+        self.assertEqual(anon.delete(url).status_code, 401)
+        self.assertEqual(anon.delete(url, HTTP_AUTHORIZATION='Bearer basura').status_code, 401)
+        self.assertEqual(anon.delete(url, **bearer('alumno', a.id)).status_code, 403)
         self.assertTrue(alumno.objects.exists())
         auth = {'HTTP_AUTHORIZATION': 'Bearer ' + make_token('profesor', 1)}
         self.assertEqual(self.c.delete(url, **auth).status_code, 204)
@@ -219,27 +226,179 @@ class ListadosTests(TestCase):
         self.assertEqual(self.c.delete(url, **auth).status_code, 404)  # DRF JSON 404
 
     def test_crear_profesor_y_materia_requiere_token_de_profesor(self):
-        from .auth_views import make_token
         prof = {'nombre': 'P', 'apellido': 'Q', 'edad': 40, 'correo': 'nuevo@profesor.duoc.cl',
                 'curso': 'X', 'password': 'abc12345', 'password2': 'abc12345'}
         mat = {'nombre': 'Calculo', 'correo_profe': 'nuevo@profesor.duoc.cl',
                'totalClases': 10, 'duracion_en_min': 90}
-        alu = 'Bearer ' + make_token('alumno', 1)
-        pro = 'Bearer ' + make_token('profesor', 1)
+        alu = bearer('alumno', 1)['HTTP_AUTHORIZATION']
+        pro = bearer('profesor', 1)['HTTP_AUTHORIZATION']
+        anon = APIClient()
         for url, datos in (('/api/profesor/', prof), ('/api/materias/', mat)):
-            self.assertEqual(self.c.post(url, datos, format='json').status_code, 403)
-            self.assertEqual(self.c.post(url, datos, format='json', HTTP_AUTHORIZATION=alu).status_code, 403)
-            # Listing stays public: the app reads it before logging in.
-            self.assertEqual(self.c.get(url).status_code, 200)
+            self.assertEqual(anon.post(url, datos, format='json').status_code, 401)
+            self.assertEqual(anon.post(url, datos, format='json', HTTP_AUTHORIZATION=alu).status_code, 403)
+            # Listing needs a login but any role will do.
+            self.assertEqual(anon.get(url).status_code, 401)
+            self.assertEqual(anon.get(url, HTTP_AUTHORIZATION=alu).status_code, 200)
         self.assertFalse(profesor.objects.exists())
         self.assertFalse(materias.objects.exists())
-        self.assertEqual(self.c.post('/api/profesor/', prof, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
-        self.assertEqual(self.c.post('/api/materias/', mat, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
+        self.assertEqual(anon.post('/api/profesor/', prof, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
+        self.assertEqual(anon.post('/api/materias/', mat, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
         self.assertTrue(check_password('abc12345', profesor.objects.get().password))
 
     def test_guardar_alumno_removido(self):
         with self.assertRaises(Resolver404):
             resolve('/api/guardar-alumno/')
+
+
+def todas_las_rutas():
+    """URL of every non-auth route declared in API/urls.py (suffix variants excluded)."""
+    from django.urls import reverse
+    from . import urls
+    muestras = {'pk': 1, 'email': 'a@duocuc.cl'}
+    vistos = []
+    for p in urls.urlpatterns:
+        if p.name.startswith('auth-') or 'format' in p.pattern.regex.groupindex:
+            continue
+        url = reverse(p.name, kwargs={k: v for k, v in muestras.items() if k in p.pattern.regex.groupindex})
+        if url not in vistos:
+            vistos.append(url)
+    return vistos
+
+
+class DenegadoPorDefectoTests(TestCase):
+    METODOS = ('get', 'post', 'put', 'patch', 'delete')
+
+    def test_la_tabla_cubre_todas_las_rutas(self):
+        urls = set(todas_las_rutas())
+        for esperada in ('/api/usuario/', '/api/alumno/', '/api/materias/', '/api/profesor/',
+                         '/api/asistencias/', '/api/incrementar_asistencia/', '/api/alumno/pdf/',
+                         '/api/alumno/1/', '/api/asistencias_por_materia/',
+                         '/api/alumno-id/a@duocuc.cl/'):
+            self.assertIn(esperada, urls)
+
+    def test_sin_token_o_token_basura_o_vencido_es_401(self):
+        c = APIClient()
+        vencido = make_token('profesor', 1)
+        cabeceras = [{}, {'HTTP_AUTHORIZATION': 'Bearer basura'}, {'HTTP_AUTHORIZATION': 'Basic abc'},
+                     {'HTTP_AUTHORIZATION': 'Bearer ' + vencido + 'x'}]
+        for url in todas_las_rutas() + ['/api/auth/yo/']:
+            for metodo in self.METODOS:
+                for h in cabeceras:
+                    r = getattr(c, metodo)(url, **h)
+                    self.assertEqual(r.status_code, 401, f'{metodo.upper()} {url} {h}')
+                    self.assertIn('error', r.data)
+                    self.assertEqual(r['WWW-Authenticate'], 'Bearer')
+        with patch('API.auth_views.TOKEN_MAX_AGE', -1):
+            for url in todas_las_rutas() + ['/api/auth/yo/']:
+                r = c.get(url, HTTP_AUTHORIZATION='Bearer ' + vencido)
+                self.assertEqual(r.status_code, 401, url)
+
+    def test_alumno_recibe_403_en_rutas_solo_profesor(self):
+        c = APIClient()
+        c.credentials(**bearer('alumno', 1))
+        solo_profesor = [
+            ('get', '/api/usuario/'), ('post', '/api/usuario/'), ('get', '/api/alumno/'),
+            ('post', '/api/alumno/'), ('delete', '/api/alumno/1/'), ('post', '/api/profesor/'),
+            ('post', '/api/materias/'), ('post', '/api/asistencias/'),
+            ('post', '/api/incrementar_asistencia/'), ('get', '/api/alumno/pdf/'),
+        ]
+        for metodo, url in solo_profesor:
+            r = getattr(c, metodo)(url)
+            self.assertEqual(r.status_code, 403, f'{metodo} {url}')
+            self.assertEqual(r.data, {'error': 'No autorizado.'})
+
+    def test_profesor_accede_a_todo(self):
+        c = APIClient()
+        c.credentials(**bearer('profesor', 1))
+        for url in ('/api/usuario/', '/api/alumno/', '/api/materias/', '/api/profesor/',
+                    '/api/asistencias/', '/api/alumno/pdf/', '/api/asistencias_por_materia/'):
+            self.assertEqual(c.get(url).status_code, 200, url)
+
+    def test_post_alumno_ya_no_es_publico(self):
+        datos = {'nombre': 'N', 'apellido': 'M', 'edad': 20, 'correo': 'n@duocuc.cl', 'password': 'abc12345'}
+        self.assertEqual(APIClient().post('/api/alumno/', datos, format='json').status_code, 401)
+        self.assertFalse(alumno.objects.exists())
+
+    def test_endpoints_auth_siguen_publicos(self):
+        c = APIClient()
+        for url in (REGISTRO, EXISTE, SOLICITAR, CONFIRMAR):
+            self.assertNotIn(c.post(url, {}, format='json').status_code, (401, 403), url)
+        # login answers 401 only for bad credentials, not for a missing token
+        r = c.post(LOGIN, {}, format='json')
+        self.assertEqual(r.data, {'error': 'Correo o contraseña incorrectos.'})
+        # a broken token must not block a public endpoint either
+        r = c.post(EXISTE, {'correo': 'x@duocuc.cl'}, format='json', HTTP_AUTHORIZATION='Bearer basura')
+        self.assertEqual(r.status_code, 200)
+
+
+class AlumnoScopeTests(TestCase):
+    def setUp(self):
+        self.ana = alumno.objects.create(nombre='Ana', apellido='A', edad=20, correo='ana@duocuc.cl', password='p')
+        self.beto = alumno.objects.create(nombre='Beto', apellido='B', edad=21, correo='beto@duocuc.cl', password='p')
+        self.mat = materias.objects.create(nombre='Calculo', correo_profe='p@profesor.duoc.cl',
+                                           totalClases=10, duracion_en_min=90)
+        for a in (self.ana, self.beto):
+            Asistencia.objects.create(alumno=a, nombre=self.mat, fecha='2024-01-01', presente=True)
+        self.c = APIClient()
+        self.c.credentials(**bearer('alumno', self.ana.id))
+
+    def test_asistencias_solo_las_propias(self):
+        r = self.c.get(f'/api/asistencias/?alumno={self.ana.id}')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([x['alumno'] for x in r.data], [self.ana.id])
+        self.assertEqual(self.c.get(f'/api/asistencias/?alumno={self.beto.id}').status_code, 403)
+        r = self.c.get('/api/asistencias/')
+        self.assertEqual([x['alumno'] for x in r.data], [self.ana.id])
+
+    def test_profesor_ve_asistencias_de_cualquiera(self):
+        p = APIClient()
+        p.credentials(**bearer('profesor', 1))
+        self.assertEqual(len(p.get('/api/asistencias/').data), 2)
+        self.assertEqual(len(p.get(f'/api/asistencias/?alumno={self.beto.id}').data), 1)
+
+    def test_alumno_id_solo_el_propio(self):
+        r = self.c.get('/api/alumno-id/ANA@duocuc.cl/')
+        self.assertEqual((r.status_code, r.data), (200, {'alumnoId': self.ana.id}))
+        self.assertEqual(self.c.get('/api/alumno-id/beto@duocuc.cl/').status_code, 403)
+        self.assertEqual(self.c.get('/api/alumno-id/nadie@duocuc.cl/').status_code, 403)
+        p = APIClient()
+        p.credentials(**bearer('profesor', 1))
+        self.assertEqual(p.get('/api/alumno-id/beto@duocuc.cl/').data, {'alumnoId': self.beto.id})
+        self.assertEqual(p.get('/api/alumno-id/nadie@duocuc.cl/').status_code, 404)
+
+    def test_asistencias_por_materia_filtrado_para_alumno(self):
+        r = self.c.get('/api/asistencias_por_materia/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([x['alumno'] for x in r.data[0]['asistencias']], [self.ana.id])
+        self.assertEqual(set(r.data[0]), {'id', 'nombre', 'asistencias'})
+        p = APIClient()
+        p.credentials(**bearer('profesor', 1))
+        self.assertEqual(len(p.get('/api/asistencias_por_materia/').data[0]['asistencias']), 2)
+
+
+class YoTests(TestCase):
+    def test_yo_para_ambos_roles(self):
+        a = alumno.objects.create(nombre='Ana', apellido='A', edad=20, correo='ana@duocuc.cl', password='p')
+        p = profesor.objects.create(nombre='Pía', apellido='V', edad=40, curso='X',
+                                    correo='pia@profesor.duoc.cl', password='p')
+        c = APIClient()
+        r = c.get('/api/auth/yo/', **bearer('alumno', a.id))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['tipo'], 'alumno')
+        self.assertEqual(r.data['usuario']['correo'], 'ana@duocuc.cl')
+        self.assertNotIn('password', r.data['usuario'])
+        r = c.get('/api/auth/yo/', **bearer('profesor', p.id))
+        self.assertEqual((r.status_code, r.data['tipo']), (200, 'profesor'))
+        self.assertEqual(r.data['usuario']['curso'], 'X')
+
+    def test_yo_con_usuario_borrado_es_401(self):
+        self.assertEqual(APIClient().get('/api/auth/yo/', **bearer('alumno', 999)).status_code, 401)
+
+    def test_token_mismo_formato_que_login(self):
+        APIClient().post(REGISTRO, datos_registro(), format='json')
+        tok = APIClient().post(LOGIN, {'correo': 'ana@duocuc.cl', 'password': 'secreto1'}, format='json').data['token']
+        r = APIClient().get('/api/auth/yo/', HTTP_AUTHORIZATION='Bearer ' + tok)
+        self.assertEqual(r.status_code, 200)
 
 
 class SeedDemoTests(TestCase):

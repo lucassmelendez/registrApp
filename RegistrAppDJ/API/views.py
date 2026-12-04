@@ -9,7 +9,9 @@ from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
 from reportlab.pdfgen import canvas
 from django.views.decorators.csrf import csrf_exempt
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from .permissions import IsLoggedIn, IsLoggedInReadProfesorWrite, es_alumno_propio
 import json
 from .models import Asistencia, alumno as alumnoMode, materias
 from reportlab.lib.pagesizes import A4
@@ -26,35 +28,19 @@ class AlumnoViewSet(generics.ListCreateAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
-def _solo_profesor(request):
-    """Return a 403 Response unless the request carries a valid professor token."""
-    from .auth_views import read_token
-    datos = read_token(request)
-    if not datos or datos.get('tipo') != 'profesor':
-        return Response({'error': 'No autorizado.'}, status=status.HTTP_403_FORBIDDEN)
-    return None
-
-
 class AlumnoDetailView(generics.DestroyAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
-    def delete(self, request, *args, **kwargs):
-        return _solo_profesor(request) or super().delete(request, *args, **kwargs)
-
 class MateriasViewSet(generics.ListCreateAPIView):
     queryset = materias.objects.all()
     serializer_class = MateriasSerializer
-
-    def post(self, request, *args, **kwargs):
-        return _solo_profesor(request) or super().post(request, *args, **kwargs)
+    permission_classes = [IsLoggedInReadProfesorWrite]
 
 class ProfesorViewSet(generics.ListCreateAPIView):
     queryset = profesor.objects.all()
     serializer_class = ProfesorSerializer
-
-    def post(self, request, *args, **kwargs):
-        return _solo_profesor(request) or super().post(request, *args, **kwargs)
+    permission_classes = [IsLoggedInReadProfesorWrite]
 
 class IncrementarAsistenciaView(APIView):
     def post(self, request):
@@ -69,21 +55,6 @@ class IncrementarAsistenciaView(APIView):
         alumno_obj.save()
         
         return Response({'success': True, 'asistencia': alumno_obj.asistencia}, status=status.HTTP_200_OK)
-
-class AsistenciaListView(APIView):
-    def get(self, request, *args, **kwargs):
-        # Filtrar las asistencias por alumno si se proporciona un parámetro 'alumno'
-        alumno_id = request.query_params.get('alumno')
-        if alumno_id:
-            asistencias = Asistencia.objects.filter(alumno_id=alumno_id)
-        else:
-            asistencias = Asistencia.objects.all()
-
-        # Serializar las asistencias
-        serializer = AsistenciaSerializer(asistencias, many=True)
-
-        # Retornar la respuesta con los datos serializados
-        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class RegistrarAsistenciaView(APIView):
     def post(self, request, *args, **kwargs):
@@ -120,6 +91,7 @@ class RegistrarAsistenciaView(APIView):
 
         return Response({"message": "Asistencias registradas correctamente."}, status=status.HTTP_201_CREATED)
 
+@api_view(['GET'])
 def generar_pdf_alumnos(request):
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="informe_alumnos.pdf"'
@@ -178,7 +150,9 @@ def generar_pdf_alumnos(request):
 from .models import alumno, materias, Asistencia  # Asegúrate de que los modelos están importados correctamente
 
 @api_view(['GET'])
+@permission_classes([IsLoggedIn])
 def asistencias_por_materia(request):
+    solo_alumno = request.user.id if request.user.tipo == 'alumno' else None
     materias_list = materias.objects.all()  # Verifica que el nombre del modelo es correcto
     asistencia_data = []
 
@@ -190,7 +164,8 @@ def asistencias_por_materia(request):
             "asistencias": []
         }
 
-        for alumno_obj in alumno.objects.all():
+        alumnos_qs = alumno.objects.all() if solo_alumno is None else alumno.objects.filter(id=solo_alumno)
+        for alumno_obj in alumnos_qs:
             alumno_asistencias = asistencias.filter(alumno=alumno_obj)
             asistencia_count = alumno_asistencias.count()
             if asistencia_count > 0:
@@ -233,9 +208,16 @@ def actualizar_asistencia(request):
         return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
     
 class AsistenciaListView(APIView):
+    permission_classes = [IsLoggedInReadProfesorWrite]
+
     def get(self, request, *args, **kwargs):
         # Obtén las asistencias por alumno si se proporciona el ID del alumno
         alumno_id = request.query_params.get('alumno')
+        if request.user.tipo == 'alumno':
+            # Students only see their own rows (no filter = their own).
+            if alumno_id and not es_alumno_propio(request.user, alumno_id):
+                raise PermissionDenied()
+            alumno_id = request.user.id
         if alumno_id:
             asistencias = Asistencia.objects.filter(alumno_id=alumno_id)
         else:
@@ -269,10 +251,17 @@ class AsistenciaListView(APIView):
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
+@api_view(['GET'])
+@permission_classes([IsLoggedIn])
 def get_alumno_id(request, email):
     try:
         # Buscar el alumno por correo
         alumno_obj = alumno.objects.get(correo__iexact=email.strip())
-        return JsonResponse({"alumnoId": alumno_obj.id})
     except alumno.DoesNotExist:
-        return JsonResponse({"error": "Alumno no encontrado"}, status=404)
+        # A student never learns whether another email exists.
+        if request.user.tipo == 'alumno':
+            raise PermissionDenied()
+        return Response({"error": "Alumno no encontrado"}, status=404)
+    if request.user.tipo == 'alumno' and not es_alumno_propio(request.user, alumno_obj.id):
+        raise PermissionDenied()
+    return Response({"alumnoId": alumno_obj.id})

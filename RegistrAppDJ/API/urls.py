@@ -23,6 +23,7 @@ urlpatterns = [
     path('api/incrementar_asistencia/', IncrementarAsistenciaView.as_view(), name='incrementar-asistencia'),
     url(r'^api/alumno/pdf/$', generar_pdf_alumnos, name='generar-pdf-alumnos'),
     path('api/alumno/<int:pk>/', AlumnoDetailView.as_view(), name='alumno-detail'),
+    path('api/auth/yo/', auth_views.yo, name='auth-yo'),
     path('api/auth/registro/', auth_views.registro, name='auth-registro'),
     path('api/auth/login/', auth_views.login, name='auth-login'),
     path('api/auth/correo-existe/', auth_views.correo_existe, name='auth-correo-existe'),
