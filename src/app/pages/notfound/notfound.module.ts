@@ -7,13 +7,6 @@ import { IonicModule } from '@ionic/angular';
 import { NotfoundPageRoutingModule } from './notfound-routing.module';
 
 import { NotfoundPage } from './notfound.page';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatInputModule} from '@angular/material/input';
-import {MatFormFieldModule} from '@angular/material/form-field';
-
-import {MatNativeDateModule} from '@angular/material/core';
 import { ModuloModule } from 'src/app/components/modulo/modulo.module';
 
 @NgModule({
@@ -22,8 +15,7 @@ import { ModuloModule } from 'src/app/components/modulo/modulo.module';
     FormsModule,
     IonicModule,
     NotfoundPageRoutingModule,
-    MatSlideToggleModule,MatDatepickerModule,MatInputModule,
-    MatFormFieldModule,MatNativeDateModule,ModuloModule,
+    ModuloModule,
   ],
   declarations: [NotfoundPage]
 })

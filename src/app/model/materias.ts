@@ -7,11 +7,11 @@ export interface MateriaCurso {
     asistencias: AsistenciaCurso[]; // Cambiamos el nombre aquí
 }
 
+/** One row of /api/asistencias_por_materia/: how many days a student was present in a course. */
 export interface AsistenciaCurso {
-    alumno_id: number;
-    nombre: MateriaCurso; // Cambiamos el nombre aquí
-    asistencia: boolean;
-    fecha: string;
+    alumno: number;
+    nombre: string;
+    asistencia: number;
 }
 
 // Funciones

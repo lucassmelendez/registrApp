@@ -1,5 +1,5 @@
 // chek-qr-alumno.page.ts
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import jsQR from 'jsqr';
 import { AlertController , NavController} from '@ionic/angular';
@@ -11,9 +11,11 @@ import { firstValueFrom } from 'rxjs';
 
 
 @Component({
-  selector: 'app-chek-qr-alumno',
-  templateUrl: './chek-qr-alumno.page.html',
-  styleUrls: ['./chek-qr-alumno.page.scss'],
+    selector: 'app-chek-qr-alumno',
+    templateUrl: './chek-qr-alumno.page.html',
+    styleUrls: ['./chek-qr-alumno.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   @ViewChild('video', { static: true }) videoRef!: ElementRef<HTMLVideoElement>;

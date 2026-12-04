@@ -18,21 +18,27 @@
     <div class="panel camara" [hidden]="!escaneandoWeb">
       <div class="camara__marco">
         <video #video class="camara__video" playsinline muted></video>
-        <p class="camara__cargando" *ngIf="!camaraLista">Abriendo cámara…</p>
+        @if (!camaraLista) {
+          <p class="camara__cargando">Abriendo cámara…</p>
+        }
       </div>
       <ion-button class="camara__cancel" expand="block" fill="outline" color="dark" (click)="cancelarEscaneoWeb()">
         Cancelar
       </ion-button>
     </div>
 
-    <p class="notice" *ngIf="errorWeb" role="alert">
-      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-      {{ errorWeb }}
-    </p>
+    @if (errorWeb) {
+      <p class="notice" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        {{ errorWeb }}
+      </p>
+    }
 
-    <p class="notice" *ngIf="!isSupported" role="alert">
-      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-      Este dispositivo no permite escanear códigos QR.
-    </p>
+    @if (!isSupported) {
+      <p class="notice" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        Este dispositivo no permite escanear códigos QR.
+      </p>
+    }
   </div>
 </ion-content>

@@ -1,5 +1,5 @@
 // asistencia-alumn.page.ts
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, NavController } from '@ionic/angular';
 import { ClaseService } from 'src/app/servicios/clase.service';
 import { CrudAPIService } from 'src/app/servicios/crud-api.service';
@@ -9,9 +9,11 @@ import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 const SEGUNDOS_ENTRE_CONSULTAS = 4;
 
 @Component({
-  selector: 'app-asistencia-alumn',
-  templateUrl: './asistencia-alumn.page.html',
-  styleUrls: ['./asistencia-alumn.page.scss'],
+    selector: 'app-asistencia-alumn',
+    templateUrl: './asistencia-alumn.page.html',
+    styleUrls: ['./asistencia-alumn.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AsistenciaAlumnPage implements OnInit, OnDestroy {
   students: AlumnoConPresente[] = [];

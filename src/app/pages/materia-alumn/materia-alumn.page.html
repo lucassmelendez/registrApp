@@ -11,12 +11,14 @@
     <p class="page__lead">Días con asistencia registrada en cada materia.</p>
 
     <ion-list class="panel">
-      <ion-item *ngFor="let materia of materias" lines="full">
-        <ion-label>
-          <h2>{{ materia.nombre }}</h2>
-          <p>Asistencia: {{ materia.asistenciaAlumno }} días</p>
-        </ion-label>
-      </ion-item>
+      @for (materia of materias; track materia) {
+        <ion-item lines="full">
+          <ion-label>
+            <h2>{{ materia.nombre }}</h2>
+            <p>Asistencia: {{ materia.asistenciaAlumno }} días</p>
+          </ion-label>
+        </ion-item>
+      }
     </ion-list>
   </div>
 </ion-content>

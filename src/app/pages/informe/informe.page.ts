@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MateriaCurso } from 'src/app/model/materias';
 import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 import { AlertController } from '@ionic/angular';
@@ -7,9 +7,11 @@ import { Alumno } from 'src/app/model/alumno';
 
 
 @Component({
-  selector: 'app-informe',
-  templateUrl: './informe.page.html',
-  styleUrls: ['./informe.page.scss'],
+    selector: 'app-informe',
+    templateUrl: './informe.page.html',
+    styleUrls: ['./informe.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class InformePage implements OnInit {
   alumnos: Alumno[] = [];
