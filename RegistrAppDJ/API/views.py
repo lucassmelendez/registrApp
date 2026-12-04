@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied
 from .permissions import IsLoggedIn, IsLoggedInReadProfesorWrite, es_alumno_propio
+from .asistencia_qr import marcar_presente, materia_del_profesor
 import json
 from .models import Asistencia, alumno as alumnoMode, materias
 from reportlab.lib.pagesizes import A4
@@ -234,12 +235,25 @@ class AsistenciaListView(APIView):
             fecha = request.data.get('fecha')
             presente = request.data.get('presente')
 
-            if not alumno_id or not nombre:
+            if not alumno_id or not (nombre or request.data.get('materia') is not None):
                 return Response({'error': 'Alumno y Nombre son campos obligatorios.'}, status=status.HTTP_400_BAD_REQUEST)
 
             alumno = alumnoMode.objects.get(id=alumno_id)
-            materia = materias.objects.get(nombre=nombre)
+            materia_id = request.data.get('materia')
+            if materia_id is not None:
+                materia = materia_del_profesor(request.user, materia_id)
+                if materia is None:
+                    return Response({'error': 'Curso no encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+            else:
+                materia = materias.objects.get(nombre=nombre)
 
+            if presente:
+                # A student who already scanned the QR today is not recorded twice.
+                ya_registrada = marcar_presente(alumno.id, materia)
+                return Response(
+                    {'alumno': alumno.id, 'materia': materia.nombre, 'presente': True},
+                    status=status.HTTP_200_OK if ya_registrada else status.HTTP_201_CREATED,
+                )
             asistencia = Asistencia.objects.create(
                 alumno=alumno,
                 nombre=materia,

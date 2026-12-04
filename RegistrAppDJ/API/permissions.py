@@ -52,6 +52,11 @@ class IsProfesor(IsLoggedIn):
         return super().has_permission(request, view) and request.user.tipo == 'profesor'
 
 
+class IsAlumno(IsLoggedIn):
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and request.user.tipo == 'alumno'
+
+
 class IsLoggedInReadProfesorWrite(IsLoggedIn):
     """Any logged-in user may read; only professors may write."""
 

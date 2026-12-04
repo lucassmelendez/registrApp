@@ -171,6 +171,7 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'RegistrApp <no-reply@
 
 
 # Token auth: every endpoint requires a valid Bearer token unless it opts out.
+QR_MAX_AGE = 330  # seconds: the 5 minutes shown to the teacher plus a 30 s grace
 TOKEN_MAX_AGE = int(os.environ.get('DJANGO_TOKEN_MAX_AGE_DAYS', '30')) * 24 * 60 * 60  # seconds
 
 REST_FRAMEWORK = {
