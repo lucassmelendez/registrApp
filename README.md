@@ -71,7 +71,7 @@ Set them in `.env` (read by `docker-compose.yml`) or in your deployment platform
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | yes | none | Signs sessions and API tokens. Use a long random value. |
-| `DJANGO_ALLOWED_HOSTS` | for a domain | `registrapp-api,localhost` | Comma-separated hosts. Add your public domain to use the admin. |
+| `DJANGO_ALLOWED_HOSTS` | for a domain | `registrapp-api,localhost` | Comma-separated hosts. Set your public domain to use the admin; `registrapp-api` (the internal name nginx uses) is always allowed. |
 | `CSRF_TRUSTED_ORIGINS` | for a domain | empty | Origins allowed to submit the admin login, e.g. `https://app.example.com`. |
 | `DJANGO_SUPERUSER_USERNAME` | no | empty | With the password below, creates an admin account on start. |
 | `DJANGO_SUPERUSER_PASSWORD` | no | empty | Password for that account. Use a long one. |
