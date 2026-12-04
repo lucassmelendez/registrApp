@@ -5,13 +5,27 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content >
-  <div class="background-container">
-    <div class="button-container">
-      <ion-button expand="block" routerLink="/cursos-lista" class="custom-button" >Lista de Cursos</ion-button>
-      <ion-button expand="block" routerLink="/cursos-qr" class="custom-button" >Generar QR</ion-button>
-      <ion-button expand="block" routerLink="/cursos-informe" class="custom-button" >Informes</ion-button>
+<ion-content>
+  <div class="page">
+    <h1 class="page__title">Panel del profesor</h1>
+    <p class="page__lead">Gestiona tus cursos, genera el código QR de la clase y revisa la asistencia.</p>
+
+    <div class="tiles">
+      <a class="tile" routerLink="/cursos-lista">
+        <ion-icon name="list-outline"></ion-icon>
+        <span class="tile__title">Lista de Cursos</span>
+        <span class="tile__hint">Consulta tus cursos y los alumnos que asistieron.</span>
+      </a>
+      <a class="tile tile--primary" routerLink="/cursos-qr">
+        <ion-icon name="qr-code-outline"></ion-icon>
+        <span class="tile__title">Generar QR</span>
+        <span class="tile__hint">Crea el código para registrar la asistencia de la clase.</span>
+      </a>
+      <a class="tile" routerLink="/cursos-informe">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <span class="tile__title">Informes</span>
+        <span class="tile__hint">Revisa y descarga el informe de asistencia.</span>
+      </a>
     </div>
   </div>
-  
 </ion-content>

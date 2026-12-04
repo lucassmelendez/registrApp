@@ -1,36 +1,34 @@
-<body>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title class="colorlogin" color="warning">RegistrAPP</ion-card-title>
-    </ion-card-header>
-    <br>
-    <ion-card-content>
-      <!-- Input para el correo -->
-      <ion-item>
-        <ion-icon slot="start" style="color: #000000;" size="large" name="mail"></ion-icon>
-        <ion-label position="stacked" class="label-texto">Correo</ion-label>
-        <ion-input [(ngModel)]="alumno.correo" type="email" style="color: #000000;"></ion-input>
-      </ion-item>
-      <br>
+<ion-content [fullscreen]="true">
+  <main class="auth">
+    <header class="auth__brand">
+      <h1 class="auth__logo">RegistrAPP</h1>
+      <p class="auth__tagline">Tu asistencia, con un escaneo.</p>
+    </header>
 
-      <!-- Input para la contraseña -->
-      <ion-item>
-        <ion-icon slot="start" style="color: #000000;" size="large" name="lock-closed"></ion-icon>
-        <ion-label position="stacked" class="label-texto">Contraseña</ion-label>
-        <ion-input [(ngModel)]="alumno.password" type="password" style="color: #000000;"></ion-input>
-      </ion-item>
-      <br>
+    <section class="auth__panel">
+      <h2 class="auth__title">Iniciar sesión</h2>
+      <p class="auth__lead">Ingresa con tu correo institucional.</p>
 
-      <!-- Botón para iniciar sesión -->
-      <ion-button (click)="validar()" size="block" color="warning">Iniciar</ion-button>
+      <form (ngSubmit)="validar()">
+        <label class="field">
+          <span class="field__label">Correo</span>
+          <ion-input class="field__input" name="correo" type="email" inputmode="email"
+            autocomplete="username" aria-label="Correo" [(ngModel)]="alumno.correo"></ion-input>
+        </label>
 
-      <!-- Enlaces para registrarse o recuperar contraseña -->
-      <p class="registro">
-        No tienes una cuenta? <a href="/register" class="enlace-recuperacion">Regístrate</a>
-      </p>
-      <p class="registro">
-        <a href="/env-correo" class="enlace-recuperacion">¿Olvidaste tu contraseña?</a>
-      </p>
-    </ion-card-content>
-  </ion-card>
-</body>
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <ion-input class="field__input" name="password" type="password"
+            autocomplete="current-password" aria-label="Contraseña" [(ngModel)]="alumno.password"></ion-input>
+        </label>
+
+        <ion-button type="submit" expand="block">Iniciar</ion-button>
+      </form>
+
+      <div class="auth__links">
+        <p>¿No tienes una cuenta? <a href="/register">Regístrate</a></p>
+        <p><a href="/env-correo">¿Olvidaste tu contraseña?</a></p>
+      </div>
+    </section>
+  </main>
+</ion-content>

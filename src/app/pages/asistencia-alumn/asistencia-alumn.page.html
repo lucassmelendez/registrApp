@@ -6,9 +6,12 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="attendance-container">
-    <ion-list>
-      <ion-item *ngFor="let student of students">
+  <div class="page">
+    <h1 class="page__title">Asistencia</h1>
+    <p class="page__lead">Marca a quienes están presentes y confirma al terminar.</p>
+
+    <ion-list class="panel">
+      <ion-item *ngFor="let student of students" lines="full">
         <ion-checkbox (ionChange)="toggleAttendance(student, $event)" [checked]="student.presente"></ion-checkbox>
         <ion-label class="student-info">
           <h2>{{ student.nombre }} {{ student.apellido }}</h2>
@@ -16,7 +19,8 @@
         </ion-label>
       </ion-item>
     </ion-list>
-    <ion-button expand="full" (click)="confirmarAsistencia()">
+
+    <ion-button class="confirm" expand="block" (click)="confirmarAsistencia()">
       Confirmar Asistencia
     </ion-button>
   </div>

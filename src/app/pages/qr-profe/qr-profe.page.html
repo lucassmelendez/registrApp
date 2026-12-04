@@ -5,22 +5,31 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="center-content">
-  <div class="qr-wrapper">
-    <h2>Tiempo restante: {{ tiempoRestante }} segundos</h2>
-    
-    <qr-code  
-      [value]="valorQR" 
-      size="400" 
-      errorCorrectionLevel="M">
-    </qr-code>
+<ion-content [fullscreen]="true">
+  <div class="page">
+    <h1 class="page__title">Código QR de la clase</h1>
+    <p class="page__lead">Muestra este código a los alumnos para registrar su asistencia.</p>
 
-    <div style="display: none;">{{ valorQR }}</div>
+    <div class="qr-layout">
+      <div class="panel qr-box">
+        <qr-code
+          [value]="valorQR"
+          size="400"
+          errorCorrectionLevel="M">
+        </qr-code>
+      </div>
 
-    <div *ngIf="mensajeEstado" class="estado-mensaje">{{ mensajeEstado }}</div>
+      <div class="qr-info">
+        <h2 class="qr-info__time">Tiempo restante: {{ tiempoRestante }} segundos</h2>
+
+        <div style="display: none;">{{ valorQR }}</div>
+
+        <div *ngIf="mensajeEstado" class="estado-mensaje">{{ mensajeEstado }}</div>
+
+        <ion-button (click)="redirigir()" class="qr-info__action">
+          Ir a lista
+        </ion-button>
+      </div>
+    </div>
   </div>
-
-  <ion-button expand="full" (click)="redirigir()" class="bottom-button">
-    Ir a lista
-  </ion-button>
 </ion-content>

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, AlertController } from '@ionic/angular';
+import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { PersonasService } from 'src/app/servicios/personas.service'; 
 @Component({
   selector: 'app-confirm-code',
@@ -15,11 +15,17 @@ export class ConfirmCodePage implements OnInit {
   correo: string = ''; 
 
   constructor(
+    private menuCtrl: MenuController,
     private route: ActivatedRoute,
     public navCtrl: NavController,
     private alertController: AlertController,
     private personasService: PersonasService 
   ) {}
+
+  // Authentication screens have no side menu.
+  ionViewWillEnter() {
+    this.menuCtrl.enable(false);
+  }
 
   ngOnInit() {
     this.correo = this.route.snapshot.queryParamMap.get('correo') ?? '';

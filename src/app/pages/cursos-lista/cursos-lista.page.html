@@ -6,15 +6,20 @@
 </ion-header>
 
 <ion-content>
-  <div class="background-container">
-    <div class="button-container">
-      <!-- Iterar sobre las materias del profesor -->
-      <div *ngFor="let materia of materiasDelProfesor">
-        <ion-button expand="block" routerLink="/por-asistencia-curso" class="custom-button">
-          {{ materia.nombre }} <!-- Muestra el nombre de la materia -->
-        </ion-button>
-      </div>
+  <div class="page">
+    <h1 class="page__title">Tus cursos</h1>
+    <p class="page__lead">Elige una materia para ver la lista de alumnos.</p>
+
+    <div class="panel">
+      <ul class="rows">
+        <!-- Iterar sobre las materias del profesor -->
+        <li *ngFor="let materia of materiasDelProfesor">
+          <a class="row" routerLink="/por-asistencia-curso">
+            <span>{{ materia.nombre }}</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </a>
+        </li>
+      </ul>
     </div>
   </div>
 </ion-content>
-

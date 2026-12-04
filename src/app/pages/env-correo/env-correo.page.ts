@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { NavController, AlertController } from '@ionic/angular';
+import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { Alumno } from 'src/app/model/alumno';
 import { Profesor } from 'src/app/model/profesor';
 import { PersonasService } from 'src/app/servicios/personas.service';
@@ -17,11 +17,17 @@ export class EnvCorreoPage implements OnInit {
   correo: string = ''; // Almacena el correo ingresado
 
   constructor(
+    private menuCtrl: MenuController,
     private router: Router,
     public navCtrl: NavController,
     private alertController: AlertController,
     private cp: PersonasService
   ) { }
+
+  // Authentication screens have no side menu.
+  ionViewWillEnter() {
+    this.menuCtrl.enable(false);
+  }
 
   ngOnInit() {}
 

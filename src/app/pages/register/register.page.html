@@ -1,22 +1,57 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Registrate</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  <div class="background-container">
-    <ion-card>
-      <ion-card-content>
-        <ion-input [(ngModel)]="alumno.nombre" label="Nombre" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-input [(ngModel)]="alumno.apellido" label="Apellido" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-input [(ngModel)]="alumno.edad" type="number" label="Edad" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-input [(ngModel)]="alumno.correo" type="email" label="Correo" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-input [(ngModel)]="alumno.password" type="password" label="Contraseña" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-input [(ngModel)]="alumno.password2" type="password" label="Confirma tu contraseña" labelPlacement="floating" fill="outline" required></ion-input>
-        <ion-button (click)="registrar()" size="block" color="warning">registrarse</ion-button>
-        <ion-button (click)="volver()" size="block" color="warning">volver</ion-button>
-      </ion-card-content>
-    </ion-card>
-  </div>
+  <main class="auth">
+    <header class="auth__brand">
+      <h1 class="auth__logo">RegistrAPP</h1>
+      <p class="auth__tagline">Tu asistencia, con un escaneo.</p>
+    </header>
+
+    <section class="auth__panel">
+      <h2 class="auth__title">Regístrate</h2>
+      <p class="auth__lead">Crea tu cuenta para registrar tu asistencia.</p>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Nombre</span>
+          <ion-input class="field__input" aria-label="Nombre" autocomplete="given-name"
+            [(ngModel)]="alumno.nombre" required></ion-input>
+        </label>
+        <label class="field">
+          <span class="field__label">Apellido</span>
+          <ion-input class="field__input" aria-label="Apellido" autocomplete="family-name"
+            [(ngModel)]="alumno.apellido" required></ion-input>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Edad</span>
+          <ion-input class="field__input" type="number" inputmode="numeric" aria-label="Edad"
+            [(ngModel)]="alumno.edad" required></ion-input>
+        </label>
+        <label class="field">
+          <span class="field__label">Correo</span>
+          <ion-input class="field__input" type="email" inputmode="email" autocomplete="email"
+            aria-label="Correo" [(ngModel)]="alumno.correo" required></ion-input>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <ion-input class="field__input" type="password" autocomplete="new-password"
+            aria-label="Contraseña" [(ngModel)]="alumno.password" required></ion-input>
+        </label>
+        <label class="field">
+          <span class="field__label">Confirma tu contraseña</span>
+          <ion-input class="field__input" type="password" autocomplete="new-password"
+            aria-label="Confirma tu contraseña" [(ngModel)]="alumno.password2" required></ion-input>
+        </label>
+      </div>
+
+      <div class="auth__actions">
+        <ion-button (click)="registrar()" expand="block">Registrarse</ion-button>
+        <ion-button (click)="volver()" expand="block" fill="outline" color="dark">Volver</ion-button>
+      </div>
+    </section>
+  </main>
 </ion-content>

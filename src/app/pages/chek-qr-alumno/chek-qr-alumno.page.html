@@ -1,21 +1,30 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="custom-toolbar" color="dark">
     <ion-menu-button slot="start"></ion-menu-button>
+    <ion-title>Escanear QR</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list>
-    <ion-item *ngFor="let barcode of barcodes">
-      <ion-label position="stacked">{{ barcode.format }}</ion-label>
-      <ion-input type="text" [value]="barcode.rawValue"></ion-input>
-    </ion-item>
-  </ion-list>
+  <div class="page">
+    <h1 class="page__title">Escanear QR</h1>
+    <p class="page__lead">Apunta la cámara al código de la clase para registrar tu asistencia.</p>
 
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button (click)="scan()" [disabled]="!isSupported">
-      <ion-icon name="scan"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
+    <ion-button class="scan" expand="block" size="large" (click)="scan()" [disabled]="!isSupported">
+      <ion-icon name="scan" slot="start"></ion-icon>
+      Escanear
+    </ion-button>
+
+    <p class="notice" *ngIf="!isSupported" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      Este dispositivo no permite escanear códigos QR.
+    </p>
+
+    <ion-list class="panel results" *ngIf="barcodes && barcodes.length">
+      <ion-item *ngFor="let barcode of barcodes" lines="full">
+        <ion-label position="stacked">{{ barcode.format }}</ion-label>
+        <ion-input type="text" [value]="barcode.rawValue"></ion-input>
+      </ion-item>
+    </ion-list>
+  </div>
 </ion-content>
-

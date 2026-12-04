@@ -6,11 +6,21 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="background-container">
-    <div class="button-container">
-      <ion-button expand="block" routerLink="/materia-alumn" class="custom-button" >Lista de Materias</ion-button>
-      <ion-button expand="block" routerLink="/chek-qr-alumno" class="custom-button" >Ver QR</ion-button>
-    </div>
+  <div class="page">
+    <h1 class="page__title">Hola</h1>
+    <p class="page__lead">Revisa tus asistencias o muestra tu QR para registrar tu presencia.</p>
+
+    <nav class="tiles" aria-label="Acciones del alumno">
+      <a class="tile" routerLink="/materia-alumn">
+        <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
+        <span class="tile__title">Lista de Materias</span>
+        <span class="tile__hint">Consulta tu asistencia en cada materia.</span>
+      </a>
+      <a class="tile tile--primary" routerLink="/chek-qr-alumno">
+        <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+        <span class="tile__title">Ver QR</span>
+        <span class="tile__hint">Escanea el código de la clase.</span>
+      </a>
+    </nav>
   </div>
-  
 </ion-content>
