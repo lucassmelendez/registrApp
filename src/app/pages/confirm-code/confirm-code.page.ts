@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { PersonasService } from 'src/app/servicios/personas.service'; 
@@ -6,6 +6,7 @@ import { PersonasService } from 'src/app/servicios/personas.service';
     selector: 'app-confirm-code',
     templateUrl: './confirm-code.page.html',
     styleUrls: ['./confirm-code.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ConfirmCodePage implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavController } from '@ionic/angular'; // Importamos NavController
 import { CrudAPIService } from 'src/app/servicios/crud-api.service';
 
@@ -6,6 +6,7 @@ import { CrudAPIService } from 'src/app/servicios/crud-api.service';
     selector: 'app-home',
     templateUrl: 'home.page.html',
     styleUrls: ['home.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class HomePage implements OnInit {

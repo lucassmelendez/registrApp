@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MateriaCurso } from 'src/app/model/materias';
 import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 import { CrudAPIService } from 'src/app/servicios/crud-api.service';
@@ -8,6 +8,7 @@ import { Alumno } from 'src/app/model/alumno';
     selector: 'app-por-asistencia-curso',
     templateUrl: './por-asistencia-curso.page.html',
     styleUrls: ['./por-asistencia-curso.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PorAsistenciaCursoPage implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Alumno } from 'src/app/model/alumno';
 import { Persona } from 'src/app/model/Persona';
 import { PersonasService } from 'src/app/servicios/personas.service';
@@ -7,6 +7,7 @@ import { PersonasService } from 'src/app/servicios/personas.service';
     selector: 'app-asis-alumn',
     templateUrl: './asis-alumn.page.html',
     styleUrls: ['./asis-alumn.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AsisAlumnPage implements OnInit {

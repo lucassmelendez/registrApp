@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { Alumno } from 'src/app/model/alumno';
@@ -9,6 +9,7 @@ import { PersonasService } from 'src/app/servicios/personas.service';
     selector: 'app-register',
     templateUrl: './register.page.html',
     styleUrls: ['./register.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RegisterPage implements OnInit {

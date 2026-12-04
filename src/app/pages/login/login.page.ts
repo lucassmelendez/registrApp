@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AlertController, NavController, MenuController } from '@ionic/angular';
 import { PersonasService } from 'src/app/servicios/personas.service';
 import { AuthService } from 'src/app/servicios/auth.service'; // Importar el servicio de autenticación
@@ -7,6 +7,7 @@ import { AuthService } from 'src/app/servicios/auth.service'; // Importar el ser
     selector: 'app-login',
     templateUrl: './login.page.html',
     styleUrls: ['./login.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class LoginPage implements OnInit {

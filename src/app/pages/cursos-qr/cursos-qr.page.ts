@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApiMateriasService } from 'src/app/servicios/api-materias.service'; // Importa el servicio
 import { MateriaCurso } from 'src/app/model/materias'; // Importa la interfaz Materias
 import { Router } from '@angular/router'; 
@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
     selector: 'app-cursos-qr',
     templateUrl: './cursos-qr.page.html',
     styleUrls: ['./cursos-qr.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CursosQRPage implements OnInit {

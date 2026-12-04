@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 //Importar
 import { Persona } from 'src/app/model/Persona';
 import { PersonasService } from 'src/app/servicios/personas.service';
@@ -7,6 +7,7 @@ import { PersonasService } from 'src/app/servicios/personas.service';
     selector: 'app-crudpersona',
     templateUrl: './crudpersona.page.html',
     styleUrls: ['./crudpersona.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CrudpersonaPage implements OnInit {
