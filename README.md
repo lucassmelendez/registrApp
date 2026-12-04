@@ -1,147 +1,147 @@
 # RegistrAPP
 
-Class attendance with QR codes. A teacher opens a QR code for a course, students scan it
-from their phone, and attendance is reviewed per student and per subject.
+Asistencia a clases con códigos QR. El profesor abre un QR para un curso, los alumnos lo escanean
+desde el celular y la asistencia se revisa por alumno y por materia.
 
-One codebase serves a responsive **web app** and a **mobile app** (Ionic + Angular, packaged
-with Capacitor), backed by a **Django REST API**. All user-facing text is in Spanish.
+Un mismo código sirve una **app web** responsive y una **app móvil** (Ionic + Angular, empaquetada
+con Capacitor), respaldadas por una **API REST en Django**. Todos los textos de la interfaz están en español.
 
-## Contents
+## Contenido
 
-- [Quick start (Docker Compose)](#quick-start-docker-compose)
-- [Demo users](#demo-users)
-- [Environment variables](#environment-variables)
-- [Admin: create courses and teachers](#admin-create-courses-and-teachers)
-- [How it works](#how-it-works)
+- [Inicio rápido (Docker Compose)](#inicio-rápido-docker-compose)
+- [Usuarios de demostración](#usuarios-de-demostración)
+- [Variables de entorno](#variables-de-entorno)
+- [Admin: crear cursos y profesores](#admin-crear-cursos-y-profesores)
+- [Cómo funciona](#cómo-funciona)
 - [API](#api)
-- [Local development](#local-development)
-- [Mobile app](#mobile-app)
-- [Tests](#tests)
-- [Project structure](#project-structure)
-- [Deploying](#deploying)
-- [Known limitations](#known-limitations)
+- [Desarrollo local](#desarrollo-local)
+- [App móvil](#app-móvil)
+- [Pruebas](#pruebas)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Despliegue](#despliegue)
+- [Limitaciones conocidas](#limitaciones-conocidas)
 
-## Quick start (Docker Compose)
+## Inicio rápido (Docker Compose)
 
 ```bash
-cp .env.example .env          # then edit .env and set DJANGO_SECRET_KEY
+cp .env.example .env          # luego edita .env y define DJANGO_SECRET_KEY
 docker compose up -d --build
 ```
 
-Open <http://localhost:4323>. Sign in with one of the [demo users](#demo-users).
+Abre <http://localhost:4323> e inicia sesión con uno de los [usuarios de demostración](#usuarios-de-demostración).
 
-Generate a secret key with `openssl rand -hex 32`.
+Genera una clave secreta con `openssl rand -hex 32`.
 
-Two containers run:
+Se ejecutan dos contenedores:
 
-| Service | Role | Published |
+| Servicio | Función | Publicado |
 | --- | --- | --- |
-| `registrapp-web` | nginx serving the Angular build and proxying `/api`, `/admin` and `/static` | `4323:80` |
-| `registrapp-api` | Django behind gunicorn, SQLite on the `registrapp-data` volume | none (private network) |
+| `registrapp-web` | nginx: sirve la build de Angular y redirige `/api`, `/admin` y `/static` | `4323:80` |
+| `registrapp-api` | Django con gunicorn, SQLite en el volumen `registrapp-data` | no (red privada) |
 
-Only the web port is published. The API is reachable only through nginx, at `/api/`.
+Solo se publica el puerto web. La API es accesible únicamente a través de nginx, en `/api/`.
 
-On the first start with an empty database the API runs the migrations and loads the
-[demo data](#demo-users). Later starts leave your data alone. To start over, remove the
-volume: `docker compose down -v`.
+En el primer inicio con la base de datos vacía, la API ejecuta las migraciones y carga los
+[datos de demostración](#usuarios-de-demostración). Los inicios siguientes no tocan tus datos.
+Para empezar de cero, elimina el volumen: `docker compose down -v`.
 
-## Demo users
+## Usuarios de demostración
 
-Loaded automatically into an empty database. **Every demo account uses the password
-`demo1234`.** Do not keep them in a real deployment.
+Se cargan automáticamente en una base de datos vacía. **Todas las cuentas de demostración usan la
+contraseña `demo1234`.** No las dejes en un despliegue real.
 
-| Role | Name | Email | Courses |
+| Rol | Nombre | Correo | Cursos |
 | --- | --- | --- | --- |
-| Teacher | Carolina Muñoz | `profesor@profesor.duoc.cl` | Programación Móvil, Ingeniería de Software |
-| Teacher | Rodrigo Fuentes | `profesor2@profesor.duoc.cl` | Bases de Datos |
-| Student | Camila Rojas | `camila.rojas@duocuc.cl` | |
-| Student | Matías Soto | `matias.soto@duocuc.cl` | |
-| Student | Valentina Pérez | `valentina.perez@duocuc.cl` | |
-| Student | Sebastián Araya | `sebastian.araya@duocuc.cl` | |
+| Profesor | Carolina Muñoz | `profesor@profesor.duoc.cl` | Programación Móvil, Ingeniería de Software |
+| Profesor | Rodrigo Fuentes | `profesor2@profesor.duoc.cl` | Bases de Datos |
+| Alumno | Camila Rojas | `camila.rojas@duocuc.cl` | |
+| Alumno | Matías Soto | `matias.soto@duocuc.cl` | |
+| Alumno | Valentina Pérez | `valentina.perez@duocuc.cl` | |
+| Alumno | Sebastián Araya | `sebastian.araya@duocuc.cl` | |
 
-The role comes from the account (teacher or student table), not from the email domain.
-New students can register from the app; teachers are created in the [admin](#admin-create-courses-and-teachers).
+El rol depende de la cuenta (tabla de profesores o de alumnos), no del dominio del correo.
+Los alumnos nuevos pueden registrarse desde la app; los profesores se crean en el [admin](#admin-crear-cursos-y-profesores).
 
-The demo data also includes a few attendance records per student and course.
+Los datos de demostración incluyen además algunos registros de asistencia por alumno y curso.
 
-## Environment variables
+## Variables de entorno
 
-Set them in `.env` (read by `docker-compose.yml`) or in your deployment platform.
+Defínelas en `.env` (lo lee `docker-compose.yml`) o en tu plataforma de despliegue.
 
-| Variable | Required | Default | Purpose |
+| Variable | Obligatoria | Valor por defecto | Para qué sirve |
 | --- | --- | --- | --- |
-| `DJANGO_SECRET_KEY` | yes | none | Signs sessions and API tokens. Use a long random value. |
-| `DJANGO_ALLOWED_HOSTS` | for a domain | `registrapp-api,localhost` | Comma-separated hosts. Set your public domain to use the admin; `registrapp-api` (the internal name nginx uses) is always allowed. |
-| `CSRF_TRUSTED_ORIGINS` | for a domain | empty | Origins allowed to submit the admin login, e.g. `https://app.example.com`. |
-| `DJANGO_SUPERUSER_USERNAME` | no | empty | With the password below, creates an admin account on start. |
-| `DJANGO_SUPERUSER_PASSWORD` | no | empty | Password for that account. Use a long one. |
-| `DJANGO_SUPERUSER_EMAIL` | no | `admin@example.com` | Email of that account. |
-| `CORS_ALLOWED_ORIGINS` | for the Android app | empty | Comma-separated origins allowed to call the API from another origin. The Android app uses `https://localhost`. |
-| `DJANGO_TOKEN_MAX_AGE_DAYS` | no | `30` | How long a login lasts. |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | no | empty | SMTP for the password-reset emails. |
+| `DJANGO_SECRET_KEY` | sí | ninguno | Firma las sesiones y los tokens de la API. Usa un valor largo y aleatorio. |
+| `DJANGO_ALLOWED_HOSTS` | con dominio | `registrapp-api,localhost` | Hosts separados por coma. Define tu dominio público para usar el admin; `registrapp-api` (el nombre interno que usa nginx) siempre está permitido. |
+| `CSRF_TRUSTED_ORIGINS` | con dominio | vacío | Orígenes autorizados para el login del admin, por ejemplo `https://app.ejemplo.com`. |
+| `DJANGO_SUPERUSER_USERNAME` | no | vacío | Junto con la contraseña, crea una cuenta de administrador al iniciar. |
+| `DJANGO_SUPERUSER_PASSWORD` | no | vacío | Contraseña de esa cuenta. Usa una larga. |
+| `DJANGO_SUPERUSER_EMAIL` | no | `admin@example.com` | Correo de esa cuenta. |
+| `CORS_ALLOWED_ORIGINS` | para la app Android | vacío | Orígenes, separados por coma, que pueden llamar a la API desde otro origen. La app Android usa `https://localhost`. |
+| `DJANGO_TOKEN_MAX_AGE_DAYS` | no | `30` | Cuánto dura una sesión iniciada. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | no | vacío | SMTP para los correos de restablecimiento de contraseña. |
 
-Without `EMAIL_HOST`, password-reset codes are printed in the API logs
-(`docker logs registrapp-api`) instead of being emailed.
+Sin `EMAIL_HOST`, los códigos de restablecimiento se imprimen en los logs de la API
+(`docker logs registrapp-api`) en lugar de enviarse por correo.
 
-Other settings (`DJANGO_DEBUG`, `SQLITE_PATH`, `EMAIL_BACKEND`) have safe defaults
-and are already handled by the compose file.
+Otras opciones (`DJANGO_DEBUG`, `SQLITE_PATH`, `EMAIL_BACKEND`) tienen valores seguros por defecto
+y ya las gestiona el archivo compose.
 
-## Admin: create courses and teachers
+## Admin: crear cursos y profesores
 
-The app has no screens to create courses or teachers. Use the Django admin.
+La app no tiene pantallas para crear cursos ni profesores. Usa el admin de Django.
 
-1. Set `DJANGO_SUPERUSER_USERNAME` and `DJANGO_SUPERUSER_PASSWORD` and (re)start the API.
-2. Behind a domain, also set `DJANGO_ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` (see above).
-3. Open `/admin/` and sign in.
-4. Create a **Profesor** (passwords you type there are stored hashed), then a **Materia** whose
-   `correo_profe` is that teacher's email. The teacher sees it under "Lista de Cursos".
+1. Define `DJANGO_SUPERUSER_USERNAME` y `DJANGO_SUPERUSER_PASSWORD` y (re)inicia la API.
+2. Detrás de un dominio, define también `DJANGO_ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` (ver arriba).
+3. Abre `/admin/` e inicia sesión.
+4. Crea un **Profesor** (las contraseñas que escribas ahí se guardan cifradas) y luego una **Materia**
+   cuyo `correo_profe` sea el correo de ese profesor. El profesor la verá en "Lista de Cursos".
 
-The account is only created when it does not exist yet. To change its password later, use the admin.
+La cuenta solo se crea si todavía no existe. Para cambiar su contraseña después, usa el admin.
 
-## How it works
+## Cómo funciona
 
-**Teacher**
+**Profesor**
 
-1. Sign in, then **Generar QR** and pick a course.
-2. The QR is shown for five minutes. Students scan it.
-3. After the timer, or with **Ir a lista**, confirm who was present.
-4. **Informes** shows attendance per course and downloads a PDF.
+1. Inicia sesión, entra a **Generar QR** y elige un curso.
+2. El QR se muestra durante cinco minutos. Los alumnos lo escanean.
+3. Al terminar el temporizador, o con **Ir a lista**, confirma quiénes estuvieron presentes.
+4. **Informes** muestra la asistencia por curso y descarga un PDF.
 
-**Student**
+**Alumno**
 
-1. Sign in, then **Ver QR** (scan).
-2. Point the camera at the teacher's code. The app checks the student is within 100 m of the campus
-   and shows a confirmation.
-3. **Lista de Materias** shows the student's own attendance per course.
+1. Inicia sesión y entra a **Ver QR** (escanear).
+2. Apunta la cámara al código del profesor. La app comprueba que el alumno esté a menos de 100 m del
+   campus y muestra una confirmación.
+3. **Lista de Materias** muestra la asistencia del propio alumno por curso.
 
-**Password reset.** "¿Olvidaste tu contraseña?" sends a six-digit code that expires after 15 minutes
-and is blocked after five wrong tries.
+**Restablecer contraseña.** "¿Olvidaste tu contraseña?" envía un código de seis dígitos que vence a los
+15 minutos y se bloquea tras cinco intentos fallidos.
 
-**Session.** The login is stored in the browser and lasts 30 days, so closing the browser keeps you signed in.
-After it expires, or if the API rejects the token, you are sent back to the login.
+**Sesión.** El inicio de sesión se guarda en el navegador y dura 30 días, así que cerrar el navegador
+no cierra tu sesión. Si vence, o si la API rechaza el token, vuelves al login.
 
-**Camera.** On the web the scanner uses the browser camera and needs **HTTPS** (or `localhost`).
-In the mobile app it uses the native ML Kit scanner.
+**Cámara.** En la web el escáner usa la cámara del navegador y requiere **HTTPS** (o `localhost`).
+En la app móvil usa el escáner nativo de ML Kit.
 
 ## API
 
-Base path `/api/`. Every endpoint except the public ones needs `Authorization: Bearer <token>`,
-returned by the login. A missing, invalid or expired token gives `401`; the wrong role gives `403`.
+Ruta base `/api/`. Todos los endpoints, salvo los públicos, requieren `Authorization: Bearer <token>`,
+que entrega el login. Un token ausente, inválido o vencido responde `401`; un rol incorrecto responde `403`.
 
-| Endpoint | Who |
+| Endpoint | Quién |
 | --- | --- |
-| `POST /api/auth/registro/`, `/login/`, `/correo-existe/`, `/restablecer/solicitar/`, `/restablecer/confirmar/` | public |
-| `GET /api/auth/yo/` | any signed-in user |
-| `GET /api/materias/`, `GET /api/profesor/` | any signed-in user |
-| `GET /api/asistencias/?alumno=<id>`, `GET /api/alumno-id/<email>/` | the student themself, or a teacher |
-| `GET /api/asistencias_por_materia/` | teacher: all rows; student: only their own |
-| everything else (students list, attendance writes, PDF, creating or deleting records) | teachers |
+| `POST /api/auth/registro/`, `/login/`, `/correo-existe/`, `/restablecer/solicitar/`, `/restablecer/confirmar/` | público |
+| `GET /api/auth/yo/` | cualquier usuario con sesión |
+| `GET /api/materias/`, `GET /api/profesor/` | cualquier usuario con sesión |
+| `GET /api/asistencias/?alumno=<id>`, `GET /api/alumno-id/<correo>/` | el propio alumno, o un profesor |
+| `GET /api/asistencias_por_materia/` | profesor: todas las filas; alumno: solo las suyas |
+| todo lo demás (lista de alumnos, escritura de asistencias, PDF, crear o borrar registros) | profesores |
 
-Passwords are stored hashed and are never returned by the API.
+Las contraseñas se guardan cifradas y la API nunca las devuelve.
 
-## Local development
+## Desarrollo local
 
-Requirements: Node 20+ and Python 3.12.
+Requisitos: Node 20+ y Python 3.12.
 
 **Backend**
 
@@ -159,72 +159,72 @@ python manage.py runserver            # http://localhost:8000
 
 ```bash
 npm install
-npm start                             # http://localhost:4200, API at http://localhost:8000/api
+npm start                             # http://localhost:4200, API en http://localhost:8000/api
 ```
 
-The API address comes from `src/environments/environment.ts` (development) and
-`environment.prod.ts` (`/api`, same origin, used by the Docker build).
+La dirección de la API sale de `src/environments/environment.ts` (desarrollo) y de
+`environment.prod.ts` (`/api`, mismo origen, usado por la build de Docker).
 
-## Mobile app
+## App móvil
 
-The native app is not served from the API's domain, so it talks to the server by its full
-address, set in `src/environments/environment.android.ts`. Change it there if your domain differs.
+La app nativa no se sirve desde el dominio de la API, así que se conecta al servidor por su dirección
+completa, definida en `src/environments/environment.android.ts`. Cámbiala ahí si tu dominio es distinto.
 
-1. On the server, allow the app's origin: set `CORS_ALLOWED_ORIGINS=https://localhost` and redeploy.
-2. Build and install:
+1. En el servidor, permite el origen de la app: define `CORS_ALLOWED_ORIGINS=https://localhost` y vuelve a desplegar.
+2. Compila e instala:
 
 ```bash
-npm run build:android                 # builds the web code with the Android settings and syncs it
+npm run build:android                 # compila el código web con la configuración Android y lo sincroniza
 cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requirements: JDK 17, the Android SDK (`ANDROID_HOME`) and, to install from the terminal, a phone
-with USB debugging on. You can also copy the APK to the phone and open it.
+Requisitos: JDK 17, el SDK de Android (`ANDROID_HOME`) y, para instalar desde la terminal, un celular
+con la depuración USB activa. También puedes copiar el APK al celular y abrirlo.
 
-The Android project is in `android/`. Signing keystores (`*.jks`) are not tracked by git (see `.gitignore`):
-keep yours somewhere safe.
+El proyecto Android está en `android/`. Las llaves de firma (`*.jks`) no se versionan en git (ver `.gitignore`):
+guarda la tuya en un lugar seguro.
 
-## Tests
+## Pruebas
 
 ```bash
 cd RegistrAppDJ
 SQLITE_PATH=$(mktemp -d)/t.sqlite3 DJANGO_DEBUG=true python manage.py test
 ```
 
-The suite covers registration, login, password reset, password hashing, token expiry and
-role permissions for every route.
+La suite cubre registro, login, restablecimiento de contraseña, cifrado de contraseñas, vencimiento
+de tokens y permisos por rol en cada ruta.
 
-## Project structure
+## Estructura del proyecto
 
 ```
-RegistrAppDJ/             Django project
-  API/                    models, views, auth, permissions, seed_demo command, tests
+RegistrAppDJ/             Proyecto Django
+  API/                    modelos, vistas, autenticación, permisos, comando seed_demo, pruebas
 src/app/
-  pages/                  one folder per screen
-  servicios/              API services, auth service and HTTP interceptor
-  guards/                 route guards by role
-src/global.scss           design tokens and shared layout classes
-docker/                   nginx config and the web image
-docker-compose.yml        the two-container stack
-PRODUCT.md                product context used for design work
+  pages/                  una carpeta por pantalla
+  servicios/              servicios de la API, servicio de autenticación e interceptor HTTP
+  guards/                 guards de rutas por rol
+src/global.scss           tokens de diseño y clases de layout compartidas
+docker/                   configuración de nginx e imagen web
+docker-compose.yml        el stack de dos contenedores
+PRODUCT.md                contexto de producto usado en el trabajo de diseño
 ```
 
-## Deploying
+## Despliegue
 
-Use `docker-compose.yml` on any Docker host (for example Dokploy):
+Usa `docker-compose.yml` en cualquier host con Docker (por ejemplo Dokploy):
 
-1. Set `DJANGO_SECRET_KEY` and, to use the admin, the variables in [Environment variables](#environment-variables).
-2. Give a domain **only to `registrapp-web`** (container port 80). Do not expose `registrapp-api`.
-3. Change the published port in the compose file if `4323` is taken.
-4. Serve it over HTTPS, otherwise the web camera will not work.
+1. Define `DJANGO_SECRET_KEY` y, para usar el admin, las variables de [Variables de entorno](#variables-de-entorno).
+2. Asigna un dominio **solo a `registrapp-web`** (puerto 80 del contenedor). No expongas `registrapp-api`.
+3. Cambia el puerto publicado en el archivo compose si `4323` está ocupado.
+4. Sírvelo por HTTPS; de lo contrario la cámara web no funcionará.
 
-Data lives in the `registrapp-data` volume. Back it up if the data matters.
+Los datos viven en el volumen `registrapp-data`. Respáldalo si los datos importan.
 
-## Known limitations
+## Limitaciones conocidas
 
-- A student's scan is checked on the device but is **not sent to the server**. Attendance is
-  recorded when the teacher confirms the list.
-- There are no screens to create courses or teachers; use the [admin](#admin-create-courses-and-teachers).
-- No rate limit on login attempts.
-- The app is light-only (no dark mode).
+- El escaneo del alumno se valida en el dispositivo, pero **no se envía al servidor**. La asistencia se
+  registra cuando el profesor confirma la lista.
+- No hay pantallas para crear cursos ni profesores; usa el [admin](#admin-crear-cursos-y-profesores).
+- No hay límite de intentos de inicio de sesión.
+- La app solo tiene tema claro (sin modo oscuro).
