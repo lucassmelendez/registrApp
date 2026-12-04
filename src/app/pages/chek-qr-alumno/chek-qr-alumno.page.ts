@@ -5,6 +5,7 @@ import { Barcode, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import jsQR from 'jsqr';
 import { AlertController , NavController} from '@ionic/angular';
 import { Geolocation } from '@capacitor/geolocation';
+import { campus } from 'src/environments/campus';
 import { AsistenciaService } from 'src/app/servicios/asistencia.service';
 
 
@@ -26,9 +27,9 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   barcodes: Barcode[] = [];
   userLat: number;
   userLng: number;
-  readonly duocLat: number = -33.598672;
-  readonly duocLng: number = -70.579213;
-  readonly maxDistance: number = 100;
+  readonly duocLat: number = campus.lat;
+  readonly duocLng: number = campus.lng;
+  readonly maxDistance: number = campus.radioM;
 
   constructor(
     private alertController: AlertController,

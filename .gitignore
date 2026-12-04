@@ -80,3 +80,4 @@ RegistrAppDJ/staticfiles/
 __pycache__/
 *.pyc
 .env
+src/environments/campus.generated.ts
