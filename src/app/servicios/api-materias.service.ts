@@ -1,3 +1,4 @@
+import { environment } from 'src/environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, retry } from 'rxjs';
@@ -9,8 +10,8 @@ import { AsistenciaCurso } from 'src/app/model/materias';
   providedIn: 'root'
 })
 export class ApiMateriasService {
-  private apiUrl = "https://appregistr.pythonanywhere.com/api/materias/"; // Solo usa una URL base
-  private api = 'https://appregistr.pythonanywhere.com/api';
+  private apiUrl = `${environment.apiUrl}/materias/`; // Solo usa una URL base
+  private api = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
 

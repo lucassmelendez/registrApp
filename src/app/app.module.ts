@@ -8,9 +8,6 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from './servicios/auth.service';
 //Librerias:
-import { environment } from 'src/environments/environment.prod'
-import { AngularFirestoreModule } from '@angular/fire/compat/firestore'
-import { AngularFireModule } from '@angular/fire/compat'
 import { QrCodeModule } from 'ng-qrcode';
 import { HttpClientModule } from '@angular/common/http';
 
@@ -19,8 +16,6 @@ import { HttpClientModule } from '@angular/common/http';
   imports: [
     BrowserModule, IonicModule.forRoot(), 
     AppRoutingModule,ReactiveFormsModule,
-    AngularFireModule.initializeApp(environment.firebaseConfig),
-    AngularFirestoreModule,
     QrCodeModule, HttpClientModule, 
   ],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

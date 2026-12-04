@@ -50,8 +50,8 @@ export class EnvCorreoPage implements OnInit {
 
     try {
       await this.cp.enviarCorreoRestablecimiento(this.correo);
-      await this.showAlert('Éxito', 'Se ha enviado un correo para restablecer la contraseña.');
-      this.router.navigate(['/login']);
+      await this.showAlert('Éxito', 'Se ha enviado un código de 6 dígitos a tu correo para restablecer la contraseña.');
+      this.router.navigate(['/confirm-code'], { queryParams: { correo: this.correo } });
     } catch (error) {
       await this.showAlert('Error', 'Ocurrió un problema al enviar el correo de restablecimiento.');
     }

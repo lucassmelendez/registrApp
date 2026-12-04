@@ -9,11 +9,13 @@ export class AuthService {
 
   constructor(private router: Router) {}
 
-  login(email: string) {
+  // tipo e id vienen del servidor tras validar las credenciales
+  login(email: string, tipo?: string, id?: number | string) {
+    const role = tipo ?? this.getUserRole(email);
     this.user = {
       email,
-      role: this.getUserRole(email),
-      alumnoId: this.getAlumnoId(email), // Obtén el alumnoId según el email
+      role,
+      alumnoId: role === 'alumno' && id !== undefined ? Number(id) : undefined,
     };
     // Otras operaciones de inicio de sesión
   }
@@ -42,9 +44,9 @@ export class AuthService {
 
   // Cambiar la visibilidad a public
   public getAlumnoId(email: string): number | undefined {
-    // Lógica para obtener el alumnoId basado en el email
-    if (email.endsWith('@duocuc.cl')) {
-      return 23; // Suponiendo que el alumno con este email tiene ID 23
+    // El id real se guarda al iniciar sesión; aquí solo se consulta el usuario actual
+    if (this.user && this.user.email === email) {
+      return this.user.alumnoId;
     }
     return undefined;
   }

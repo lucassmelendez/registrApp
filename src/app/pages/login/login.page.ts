@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { AlertController, NavController, MenuController } from '@ionic/angular';
+import { PersonasService } from 'src/app/servicios/personas.service';
 import { AuthService } from 'src/app/servicios/auth.service'; // Importar el servicio de autenticación
 
 @Component({
@@ -14,7 +15,8 @@ export class LoginPage implements OnInit {
     private alertController: AlertController,
     private navCtrl: NavController,
     private menuCtrl: MenuController,
-    private authService: AuthService // Inyectar el servicio
+    private authService: AuthService, // Inyectar el servicio
+    private personasService: PersonasService
   ) {}
 
   ngOnInit() {
@@ -26,9 +28,12 @@ export class LoginPage implements OnInit {
       const email = this.alumno.correo;
       const password = this.alumno.password;
 
-      // Autenticación utilizando el servicio de autenticación
-      this.authService.login(email); // Suponiendo que login maneja la autenticación
-      const user = this.authService.getUser(); // Obtener información del usuario
+      // Validar credenciales contra el servidor
+      const respuesta = await this.personasService.loginCompleto(email, password);
+      if (respuesta) {
+        this.authService.login(email, respuesta.tipo, respuesta.usuario.id);
+      }
+      const user = respuesta ? this.authService.getUser() : null;
 
       if (user) {
         localStorage.setItem('usuario', user.email);

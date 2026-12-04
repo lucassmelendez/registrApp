@@ -56,7 +56,7 @@ export class RegisterPage implements OnInit {
 
     try {
       await this.cp.registrarAlumno(this.alumno); // Llama al método de registro en el servicio
-      await this.showAlert('Éxito', 'Registro exitoso. Se ha enviado un correo de verificación.');
+      await this.showAlert('Éxito', 'Registro exitoso. Ya puedes iniciar sesión.');
       this.navCtrl.navigateForward('/login');
     } catch (err) {
       console.error(err);

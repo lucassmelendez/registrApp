@@ -1,1 +1,40 @@
-
+<ion-content [fullscreen]="true">
+  <div class="background-container">
+    <ion-card>
+      <ion-card-content>
+        <ion-input
+          [(ngModel)]="codigo"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          label="Código de 6 dígitos"
+          labelPlacement="floating"
+          fill="outline"
+          required
+        ></ion-input>
+        <ion-input
+          [(ngModel)]="password"
+          type="password"
+          label="Nueva contraseña"
+          labelPlacement="floating"
+          fill="outline"
+          required
+        ></ion-input>
+        <ion-input
+          [(ngModel)]="password2"
+          type="password"
+          label="Confirmar contraseña"
+          labelPlacement="floating"
+          fill="outline"
+          required
+        ></ion-input>
+        <ion-button (click)="confirmar()" size="block" color="warning">
+          Restablecer contraseña
+        </ion-button>
+        <ion-button (click)="volver()" size="block" color="warning">
+          Volver
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

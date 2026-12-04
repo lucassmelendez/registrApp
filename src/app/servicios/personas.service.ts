@@ -1,119 +1,73 @@
 import { Injectable } from '@angular/core';
 import { Persona } from '../model/Persona';
 import { Alumno } from '../model/alumno';
-import { AngularFirestore } from '@angular/fire/compat/firestore';
-import { AngularFireAuth } from '@angular/fire/compat/auth';
 import { Observable } from 'rxjs';
 import { Profesor } from '../model/profesor';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
+
+export interface LoginRespuesta {
+  tipo: 'alumno' | 'profesor';
+  usuario: Alumno | Profesor;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class PersonasService {
 
-  constructor(private afs: AngularFirestore,private afAuth: AngularFireAuth,private http:HttpClient) {}
+  private api = environment.apiUrl;
 
-  grabar(persona: Persona) {
-    return this.afs.collection('persona').add(persona);
+  constructor(private http: HttpClient) {}
+
+  grabar(persona: Persona): Promise<any> {
+    const datos = { ...persona, edad: persona.edad ?? 0 };
+    return this.http.post(`${this.api}/usuario/`, datos).toPromise();
   }
-  async registrarAlumno(alumno: Alumno) {
+
+  async registrarAlumno(alumno: Alumno): Promise<void> {
     try {
-      const userCredential = await this.afAuth.createUserWithEmailAndPassword(alumno.correo, alumno.password);
-      
-        const user = userCredential.user;
-      if (user) {
-        await user.sendEmailVerification();
-      } else {
-        throw new Error("El usuario no se autenticó correctamente");
-      }
-  
-
-      await this.afs.collection('alumno').add({ ...alumno, uid: user.uid });
-      await this.guardarAlumnoDjango(alumno);
-  
-
+      await this.http.post(`${this.api}/auth/registro/`, alumno).toPromise();
     } catch (error) {
       console.error("Error al registrar el alumno:", error);
-      throw error; 
+      throw error;
     }
   }
 
   listarTodo(): Observable<Alumno[]> {
-    return this.afs.collection<Alumno>('alumno').valueChanges({ idField: 'id' });
+    return this.http.get<Alumno[]>(`${this.api}/alumno/`);
   }
 
-  eliminar(id: any) {
-    return this.afs.collection('alumno').doc(id).delete();
+  eliminar(id: any): Promise<any> {
+    return this.http.delete(`${this.api}/alumno/${id}/`).toPromise();
+  }
+
+  async loginCompleto(email: string, password: string): Promise<LoginRespuesta | null> {
+    try {
+      const respuesta = await this.http
+        .post<LoginRespuesta>(`${this.api}/auth/login/`, { correo: email, password })
+        .toPromise();
+      return respuesta ?? null;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        return null;
+      }
+      console.error("Error en la autenticación:", error);
+      throw error;
+    }
   }
 
   async login(email: string, password: string): Promise<Alumno | Profesor | null> {
-    try {
-      
-      const userCredential = await this.afAuth.signInWithEmailAndPassword(email, password);
-      const user = userCredential.user;
-  
-      if (!user) {
-        throw new Error('No se pudo autenticar al usuario');
-      }
-  
-      
-      const alumnoSnapshot = await this.afs.collection<Alumno>('alumno', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-      
-      if (alumnoSnapshot && !alumnoSnapshot.empty) {
-        const alumnoData = alumnoSnapshot.docs[0].data() as Alumno;
-        const alumnoDocId = alumnoSnapshot.docs[0].id;
-  
-        
-        await this.afs.collection('alumno').doc(alumnoDocId).update({
-          password: password,
-          password2: password
-        });
-  
-        return alumnoData;
-      }
-  
-      const profesorSnapshot = await this.afs.collection<Profesor>('profesor', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-  
-      if (profesorSnapshot && !profesorSnapshot.empty) {
-        const profesorData = profesorSnapshot.docs[0].data() as Profesor;
-        const profesorDocId = profesorSnapshot.docs[0].id;
-  
-        
-        await this.afs.collection('profesor').doc(profesorDocId).update({
-          password: password,
-          password2: password
-        });
-  
-        return profesorData;
-      }
-  
-      return null;
-    } catch (error) {
-      console.error("Error en la autenticación:", error);
-      throw error; 
-    }
+    const respuesta = await this.loginCompleto(email, password);
+    return respuesta ? respuesta.usuario : null;
   }
 
   async verificar_correo(email: string): Promise<boolean> {
     try {
-      const alumnoSnapshot = await this.afs.collection<Alumno>('alumno', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-  
-      if (alumnoSnapshot && !alumnoSnapshot.empty) {
-        return true;
-      }
-  
-      const profesorSnapshot = await this.afs.collection<Profesor>('profesor', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-  
-      if (profesorSnapshot && !profesorSnapshot.empty) {
-        return true;
-      }
-  
-      return false;
+      const respuesta = await this.http
+        .post<{ existe: boolean }>(`${this.api}/auth/correo-existe/`, { correo: email })
+        .toPromise();
+      return !!respuesta?.existe;
     } catch (error) {
       console.error("Error en la verificación de correo:", error);
       return false;
@@ -122,46 +76,32 @@ export class PersonasService {
 
   async enviarCorreoRestablecimiento(email: string): Promise<void> {
     try {
-      await this.afAuth.sendPasswordResetEmail(email);
-      console.log(`Correo de restablecimiento enviado a ${email}`);
+      await this.http.post(`${this.api}/auth/restablecer/solicitar/`, { correo: email }).toPromise();
     } catch (error) {
       console.error("Error al enviar el correo de restablecimiento:", error);
       throw error;
     }
-  
   }
+
+  async confirmarRestablecimiento(email: string, codigo: string, password: string): Promise<void> {
+    await this.http
+      .post(`${this.api}/auth/restablecer/confirmar/`, { correo: email, codigo, password })
+      .toPromise();
+  }
+
   async getUsuarioActual(email: string): Promise<Alumno | Profesor | null> {
     try {
-      const alumnoSnapshot = await this.afs.collection<Alumno>('alumno', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-  
-      if (alumnoSnapshot && !alumnoSnapshot.empty) {
-        return alumnoSnapshot.docs[0].data() as Alumno;
+      const alumnos = await this.http.get<Alumno[]>(`${this.api}/alumno/`).toPromise();
+      const alumno = alumnos?.find(a => a.correo === email);
+      if (alumno) {
+        return alumno;
       }
-  
-      const profesorSnapshot = await this.afs.collection<Profesor>('profesor', ref =>
-        ref.where('correo', '==', email)).get().toPromise();
-  
-      if (profesorSnapshot && !profesorSnapshot.empty) {
-        return profesorSnapshot.docs[0].data() as Profesor;
-      }
-  
-      return null;
+
+      const profesores = await this.http.get<Profesor[]>(`${this.api}/profesor/`).toPromise();
+      return profesores?.find(p => p.correo === email) ?? null;
     } catch (error) {
       console.error("Error al obtener el usuario actual:", error);
       return null;
     }
   }
-  async guardarAlumnoDjango(alumno: Alumno): Promise<void> {
-    try {
-      const djangoUrl = 'https://appregistr.pythonanywhere.com/api/guardar-alumno/'; // Cambia esto a tu URL de Django
-      await this.http.post(djangoUrl, alumno).toPromise();
-      console.log("Alumno guardado en Django correctamente");
-    } catch (error) {
-      console.error("Error al guardar el alumno en Django:", error);
-      throw error;
-    }
-  }
-
-  
 }
