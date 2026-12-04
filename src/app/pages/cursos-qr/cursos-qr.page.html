@@ -25,7 +25,7 @@
       <ul class="rows">
         <!-- Iterar sobre las materias del profesor -->
         <li *ngFor="let materia of materiasDelProfesor">
-          <button type="button" class="row" (click)="generarQrParaCurso(materia.correo_profe,materia.nombre)">
+          <button type="button" class="row" (click)="generarQrParaCurso(materia)">
             <span>{{ materia.nombre }}</span>
             <ion-icon name="qr-code-outline"></ion-icon>
           </button>

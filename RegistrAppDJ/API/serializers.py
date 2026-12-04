@@ -18,7 +18,7 @@ class MateriasSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = materias 
-        fields = ['nombre', 'asistencias', 'correo_profe', 'totalClases']
+        fields = ['id', 'nombre', 'asistencias', 'correo_profe', 'totalClases']
 
 class _HashPasswordMixin:
     """Hashes password on create and never stores password2."""

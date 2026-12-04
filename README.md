@@ -104,14 +104,15 @@ La cuenta solo se crea si todavía no existe. Para cambiar su contraseña despu�
 
 1. Inicia sesión, entra a **Generar QR** y elige un curso.
 2. El QR se muestra durante cinco minutos. Los alumnos lo escanean.
-3. Al terminar el temporizador, o con **Ir a lista**, confirma quiénes estuvieron presentes.
+3. Con **Ir a lista** (o al terminar el temporizador) ves a los alumnos: los que ya escanearon aparecen
+   marcados solos, y puedes marcar a mano a quien falte. Confirma al terminar.
 4. **Informes** muestra la asistencia por curso y descarga un PDF.
 
 **Alumno**
 
 1. Inicia sesión y entra a **Ver QR** (escanear).
 2. Apunta la cámara al código del profesor. La app comprueba que el alumno esté a menos de 100 m del
-   campus y muestra una confirmación.
+   campus y, si es así, registra su asistencia en el servidor y muestra una confirmación.
 3. **Lista de Materias** muestra la asistencia del propio alumno por curso.
 
 **Restablecer contraseña.** "¿Olvidaste tu contraseña?" envía un código de seis dígitos que vence a los
@@ -133,6 +134,8 @@ que entrega el login. Un token ausente, inválido o vencido responde `401`; un r
 | `POST /api/auth/registro/`, `/login/`, `/correo-existe/`, `/restablecer/solicitar/`, `/restablecer/confirmar/` | público |
 | `GET /api/auth/yo/` | cualquier usuario con sesión |
 | `GET /api/materias/`, `GET /api/profesor/` | cualquier usuario con sesión |
+| `POST /api/asistencias/marcar/` (envía el código del QR) | alumnos |
+| `POST /api/qr/` (código firmado de uno de sus cursos), `GET /api/asistencias/presentes/?materia=<id>` | el profesor dueño del curso |
 | `GET /api/asistencias/?alumno=<id>`, `GET /api/alumno-id/<correo>/` | el propio alumno, o un profesor |
 | `GET /api/asistencias_por_materia/` | profesor: todas las filas; alumno: solo las suyas |
 | todo lo demás (lista de alumnos, escritura de asistencias, PDF, crear o borrar registros) | profesores |
@@ -233,8 +236,10 @@ Los datos viven en el volumen `registrapp-data`. Respáldalo si los datos import
 
 ## Limitaciones conocidas
 
-- El escaneo del alumno se valida en el dispositivo, pero **no se envía al servidor**. La asistencia se
-  registra cuando el profesor confirma la lista.
+- El QR lleva un código firmado por el servidor que vale 5 minutos (más 30 s de margen). Quien tenga una
+  foto del QR puede escanearlo desde otro lugar mientras siga vigente; la validación de ubicación ocurre
+  en el celular del alumno y no se comprueba en el servidor.
+- La fecha de la asistencia es la del servidor (UTC), así que una clase nocturna puede quedar en el día siguiente.
 - No hay pantallas para crear cursos ni profesores; usa el [admin](#admin-crear-cursos-y-profesores).
 - No hay límite de intentos de inicio de sesión.
 - La app solo tiene tema claro (sin modo oscuro).

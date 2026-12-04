@@ -476,6 +476,11 @@ class AsistenciaQRTests(TestCase):
         self.assertEqual(self.profe.post('/api/qr/', {'materia': 'x'}, format='json').status_code, 404)
         self.assertEqual(self.profe.post('/api/qr/', {}, format='json').status_code, 404)
 
+    def test_el_listado_de_materias_trae_el_id_que_usa_la_app_para_pedir_el_qr(self):
+        r = self.profe.get('/api/materias/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([m['id'] for m in r.data], [self.mat.id])
+
     def test_un_alumno_no_puede_emitir_qr(self):
         self.assertEqual(self.alumna.post('/api/qr/', {'materia': self.mat.id}, format='json').status_code, 403)
 
