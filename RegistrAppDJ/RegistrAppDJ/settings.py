@@ -42,6 +42,10 @@ if not SECRET_KEY:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY is required when DJANGO_DEBUG is false.')
 
 ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+# nginx proxies /api/ to this service with the internal Host `registrapp-api`, so it is
+# always allowed, even when DJANGO_ALLOWED_HOSTS only lists the public domain.
+if 'registrapp-api' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('registrapp-api')
 CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS')
 
 

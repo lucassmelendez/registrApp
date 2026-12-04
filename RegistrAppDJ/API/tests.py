@@ -421,3 +421,18 @@ class SeedDemoTests(TestCase):
         alumno.objects.create(nombre='A', apellido='B', edad=20, correo='a@duocuc.cl', password='p')
         call_command('seed_demo', '--if-empty', stdout=StringIO())
         self.assertEqual(profesor.objects.count(), 0)
+
+
+class InternalHostTests(TestCase):
+    """nginx proxies /api/ with the internal Host `registrapp-api`; it must always be accepted."""
+
+    def test_internal_host_is_accepted(self):
+        response = self.client.post(
+            '/api/auth/login/', {'correo': 'x@duocuc.cl', 'password': 'x'},
+            content_type='application/json', HTTP_HOST='registrapp-api',
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_unknown_host_is_still_rejected(self):
+        response = self.client.get('/api/auth/yo/', HTTP_HOST='evil.example.com')
+        self.assertEqual(response.status_code, 400)
