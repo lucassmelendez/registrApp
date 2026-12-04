@@ -1,30 +1,30 @@
 ion-content {
-    --background: #ffffff;
+  --background: var(--ra-paper);
 }
 
 .intro {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 100%;
-    padding: 24px;
-    box-sizing: border-box;
-}
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
 
-.intro h2 {
+  &__wordmark {
     margin: 0;
-    font-size: 2.4rem;
+    font-family: var(--ra-font-display);
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
     font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ra-ink);
     text-align: center;
-    color: #ffcc2f;
-    -webkit-text-stroke: 1.5px #000;
-    paint-order: stroke fill;
-}
+  }
 
-.intro img {
+  &__gif {
     display: block;
-    width: min(70vw, 260px);
+    width: min(60vw, 280px);
     height: auto;
+  }
 }

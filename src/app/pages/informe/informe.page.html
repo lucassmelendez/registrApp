@@ -6,25 +6,28 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div *ngFor="let materia of materiasDelProfesor">
-    <ion-list>
-      <ion-item>{{ materia.nombre }}</ion-item>
-      <div *ngFor="let alumno of getUniqueAlumnos(materia.asistencias)">
-        <ion-list>
-          <ion-item>
-            {{ getStudentName(alumno) }} - 
-            {{ contarAsistenciasPorAlumno(materia.asistencias)[alumno] || 0 }} Días Presentes
-          </ion-item>
-        </ion-list>
+  <div class="page">
+    <h1 class="page__title">Informe de asistencia</h1>
+    <p class="page__lead">Días presentes de cada alumno por materia.</p>
+
+    <div class="panel report" *ngFor="let materia of materiasDelProfesor">
+      <h2 class="report__course">{{ materia.nombre }}</h2>
+      <div class="report__scroll">
+        <ul class="report__list">
+          <li class="report__row" *ngFor="let alumno of getUniqueAlumnos(materia.asistencias)">
+            <span class="report__name">{{ getStudentName(alumno) }}</span>
+            <span class="report__count">{{ contarAsistenciasPorAlumno(materia.asistencias)[alumno] || 0 }} Días Presentes</span>
+          </li>
+        </ul>
       </div>
-    </ion-list>
-  </div>
-    <div class="background-container">
-      <ion-button id="present-alert" expand="full">Descargar Informe</ion-button>
     </div>
-    
+
+    <ion-button id="present-alert" class="report__download">Descargar Informe</ion-button>
+
     <ion-alert
       trigger="present-alert"
       header="Escoja un formato de descarga:"
       [buttons]="alertButtons"
-    ></ion-alert>   
+    ></ion-alert>
+  </div>
+</ion-content>

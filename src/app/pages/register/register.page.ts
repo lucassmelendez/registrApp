@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { NavController, AlertController } from '@ionic/angular';
+import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { Alumno } from 'src/app/model/alumno';
 import { PersonasService } from 'src/app/servicios/personas.service';
 
@@ -15,11 +15,17 @@ export class RegisterPage implements OnInit {
   alumno: Alumno = { nombre: '', apellido: '', edad: 0, correo: '', password: '', password2: '' , asistencia: 0 , materias: []};
 
   constructor(
+    private menuCtrl: MenuController,
     private router: Router,
     public navCtrl: NavController,
     private alertController: AlertController,
     private cp: PersonasService
   ) {}
+
+  // Authentication screens have no side menu.
+  ionViewWillEnter() {
+    this.menuCtrl.enable(false);
+  }
 
   ngOnInit() {}
 

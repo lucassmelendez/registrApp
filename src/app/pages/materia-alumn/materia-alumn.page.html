@@ -6,12 +6,17 @@
 </ion-header>
 
 <ion-content>
-  <ion-list>
-    <ion-item *ngFor="let materia of materias">
-      <ion-label>
-        <h2>{{ materia.nombre }}</h2>
-        <p>Asistencia: {{ materia.asistenciaAlumno }} días</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
+  <div class="page">
+    <h1 class="page__title">Tus materias</h1>
+    <p class="page__lead">Días con asistencia registrada en cada materia.</p>
+
+    <ion-list class="panel">
+      <ion-item *ngFor="let materia of materias" lines="full">
+        <ion-label>
+          <h2>{{ materia.nombre }}</h2>
+          <p>Asistencia: {{ materia.asistenciaAlumno }} días</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
 </ion-content>

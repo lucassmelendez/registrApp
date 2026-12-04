@@ -1,13 +1,17 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="custom-toolbar" color="dark">
     <ion-menu-button slot="start"></ion-menu-button>
-    <ion-title></ion-title>
+    <ion-title>Asistencia</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="center-content">
-    <h2>Ahora ya quedaste presente</h2>
-    <img src="../../../assets/img/gif-correcto-2.gif" alt="Imagen" class="center-image" />
+  <div class="page">
+    <div class="status" role="status">
+      <img src="../../../assets/img/gif-correcto-2.gif" alt="" class="status__image" />
+      <ion-icon name="checkmark-circle" class="status__icon" aria-hidden="true"></ion-icon>
+      <h1 class="page__title">Ahora ya quedaste presente</h1>
+      <p class="page__lead">Tu asistencia quedó registrada.</p>
+    </div>
   </div>
 </ion-content>

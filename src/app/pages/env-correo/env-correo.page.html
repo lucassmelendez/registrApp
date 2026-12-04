@@ -1,24 +1,24 @@
-
-
 <ion-content [fullscreen]="true">
-  <div class="background-container">
-    <ion-card>
-      <ion-card-content>
-        <ion-input
-          [(ngModel)]="correo"
-          type="email"
-          label="Ingresa tu correo"
-          labelPlacement="floating"
-          fill="outline"
-          required
-        ></ion-input>
-        <ion-button (click)="EnviarCodigo()" size="block" color="warning">
-          Enviar código
-        </ion-button>
-        <ion-button (click)="volver()" size="block" color="warning">
-          Volver
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
-  </div>
+  <main class="auth">
+    <header class="auth__brand">
+      <h1 class="auth__logo">RegistrAPP</h1>
+      <p class="auth__tagline">Tu asistencia, con un escaneo.</p>
+    </header>
+
+    <section class="auth__panel">
+      <h2 class="auth__title">Recupera tu contraseña</h2>
+      <p class="auth__lead">Te enviaremos un código a tu correo.</p>
+
+      <label class="field">
+        <span class="field__label">Ingresa tu correo</span>
+        <ion-input class="field__input" type="email" inputmode="email" autocomplete="email"
+          aria-label="Ingresa tu correo" [(ngModel)]="correo" required></ion-input>
+      </label>
+
+      <div class="auth__actions">
+        <ion-button (click)="EnviarCodigo()" expand="block">Enviar código</ion-button>
+        <ion-button (click)="volver()" expand="block" fill="outline" color="dark">Volver</ion-button>
+      </div>
+    </section>
+  </main>
 </ion-content>

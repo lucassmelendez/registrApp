@@ -1,0 +1,21 @@
+.notfound {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+
+  &__image {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    margin-bottom: 16px;
+  }
+
+  .page__lead {
+    margin-bottom: 24px;
+  }
+}

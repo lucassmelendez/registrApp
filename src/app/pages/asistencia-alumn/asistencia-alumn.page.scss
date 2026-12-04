@@ -1,12 +1,36 @@
-.attendance-container {
-    padding: 16px;
+ion-list.panel {
+  padding: 0;
+  background: var(--ra-surface);
+}
+
+ion-item {
+  --min-height: 56px;
+  --background: var(--ra-surface);
+  --padding-start: 16px;
+}
+
+.student-info {
+  margin-left: 16px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--ra-font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ra-ink);
   }
-  
-  .student-info {
-    margin-left: 16px;
+
+  p {
+    margin: 2px 0 0;
+    color: var(--ra-muted);
+    font-size: 0.9rem;
   }
-  
-  .attendance-bar {
-    margin-top: 8px;
+}
+
+.confirm {
+  margin-top: 24px;
+
+  @media (min-width: 600px) {
+    max-width: 320px;
   }
-  
+}

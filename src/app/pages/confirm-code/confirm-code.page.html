@@ -1,40 +1,37 @@
 <ion-content [fullscreen]="true">
-  <div class="background-container">
-    <ion-card>
-      <ion-card-content>
-        <ion-input
-          [(ngModel)]="codigo"
-          type="text"
-          inputmode="numeric"
-          maxlength="6"
-          label="Código de 6 dígitos"
-          labelPlacement="floating"
-          fill="outline"
-          required
-        ></ion-input>
-        <ion-input
-          [(ngModel)]="password"
-          type="password"
-          label="Nueva contraseña"
-          labelPlacement="floating"
-          fill="outline"
-          required
-        ></ion-input>
-        <ion-input
-          [(ngModel)]="password2"
-          type="password"
-          label="Confirmar contraseña"
-          labelPlacement="floating"
-          fill="outline"
-          required
-        ></ion-input>
-        <ion-button (click)="confirmar()" size="block" color="warning">
-          Restablecer contraseña
-        </ion-button>
-        <ion-button (click)="volver()" size="block" color="warning">
-          Volver
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
-  </div>
+  <main class="auth">
+    <header class="auth__brand">
+      <h1 class="auth__logo">RegistrAPP</h1>
+      <p class="auth__tagline">Tu asistencia, con un escaneo.</p>
+    </header>
+
+    <section class="auth__panel">
+      <h2 class="auth__title">Nueva contraseña</h2>
+      <p class="auth__lead">Ingresa el código que enviamos a tu correo y elige una contraseña nueva.</p>
+
+      <label class="field">
+        <span class="field__label">Código de 6 dígitos</span>
+        <ion-input class="field__input field__input--code" type="text" inputmode="numeric"
+          autocomplete="one-time-code" maxlength="6" aria-label="Código de 6 dígitos"
+          [(ngModel)]="codigo" required></ion-input>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Nueva contraseña</span>
+        <ion-input class="field__input" type="password" autocomplete="new-password"
+          aria-label="Nueva contraseña" [(ngModel)]="password" required></ion-input>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Confirmar contraseña</span>
+        <ion-input class="field__input" type="password" autocomplete="new-password"
+          aria-label="Confirmar contraseña" [(ngModel)]="password2" required></ion-input>
+      </label>
+
+      <div class="auth__actions">
+        <ion-button (click)="confirmar()" expand="block">Restablecer contraseña</ion-button>
+        <ion-button (click)="volver()" expand="block" fill="outline" color="dark">Volver</ion-button>
+      </div>
+    </section>
+  </main>
 </ion-content>

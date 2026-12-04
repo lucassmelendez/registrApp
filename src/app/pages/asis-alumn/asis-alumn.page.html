@@ -5,30 +5,18 @@
   </ion-toolbar>
 </ion-header>
 
+<ion-content>
+  <div class="page">
+    <h1 class="page__title">Lista</h1>
+    <p class="page__lead">Alumnos registrados.</p>
 
-<!--
-<ion-content [fullscreen]="true">
-  <div class="attendance-container">
-    <ion-list>
-      <ion-item *ngFor="let student of students">
-        <ion-label class="student-info">
-          <h2>{{ student.name }}</h2>
-          <p>Asistencia: {{ student.attendance }}%</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+    <div class="panel">
+      <ul class="rows">
+        <li class="row-item" *ngFor="let alum of lista_alumno">
+          <span class="row-item__name">{{alum.nombre}} {{alum.apellido}}</span>
+          <ion-button fill="outline" class="btn-danger" (click)="eliminar(alum.id)"> Eliminar</ion-button>
+        </li>
+      </ul>
+    </div>
   </div>
 </ion-content>
-DESACTIVADO TEMPORALMENTE-->
-
-<ion-content>
-  <div>
-    <h2>Lista</h2>
-    <ion-list>
-      <ion-item *ngFor="let alum of lista_alumno">
-        {{alum.nombre}} {{alum.apellido}}
-        <ion-button (click)="eliminar(alum.id)"> Eliminar</ion-button>
-      </ion-item>
-    </ion-list>
-  </div>
-</ion-content> 
