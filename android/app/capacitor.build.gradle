@@ -2,13 +2,22 @@
 
 android {
   compileOptions {
-      sourceCompatibility JavaVersion.VERSION_17
-      targetCompatibility JavaVersion.VERSION_17
+      sourceCompatibility JavaVersion.VERSION_21
+      targetCompatibility JavaVersion.VERSION_21
   }
 }
 
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
+
 dependencies {
+    implementation project(':capacitor-cordova-android')
+    implementation project(':capacitor-cordova-android-plugins')
     implementation project(':capacitor-app')
     implementation project(':capacitor-camera')
     implementation project(':capacitor-geolocation')

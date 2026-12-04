@@ -182,7 +182,7 @@ cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requisitos: JDK 17, el SDK de Android (`ANDROID_HOME`) y, para instalar desde la terminal, un celular
+Requisitos: JDK 21, el SDK de Android (`ANDROID_HOME`) y, para instalar desde la terminal, un celular
 con la depuración USB activa. También puedes copiar el APK al celular y abrirlo.
 
 **Lugar permitido para registrar asistencia.** Por defecto es el campus de Duoc UC, a 100 m a la redonda.
