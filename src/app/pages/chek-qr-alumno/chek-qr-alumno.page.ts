@@ -48,9 +48,6 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
     BarcodeScanner.isSupported().then((result) => {
       this.isSupported = result.supported;
     });
-
-    // Solicitar permisos para la ubicación
-    this.requestLocationPermission();
   }
 
   ngOnDestroy() {
@@ -67,19 +64,55 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
       return;
     }
 
-    const granted = await this.requestPermissions();
-    if (!granted) {
-      this.presentAlert(
-        'Permiso Denegado',
-        'Por favor establezca permisos para el uso de barcode scanner.'
-      );
-      return;
+    try {
+      // La ubicación se pide antes de escanear para avisar de inmediato si el GPS está apagado.
+      if (!(await this.requestLocationPermission())) {
+        return;
+      }
+
+      const granted = await this.requestPermissions();
+      if (!granted) {
+        this.presentAlert(
+          'Permiso Denegado',
+          'Permite el uso de la cámara en los ajustes del celular para escanear.'
+        );
+        return;
+      }
+
+      if (!(await this.asegurarModuloEscaner())) {
+        return;
+      }
+
+      const { barcodes } = await BarcodeScanner.scan();
+      this.barcodes.push(...barcodes);
+
+      await this.procesarEscaneados();
+    } catch (error) {
+      const mensaje = String((error as { message?: string } | null)?.message ?? error);
+      if (mensaje.toLowerCase().includes('canceled')) {
+        return; // El usuario cerró el escáner.
+      }
+      console.error('Error al escanear:', error);
+      this.presentAlert('Error', `No se pudo abrir el escáner. ${mensaje}`);
+    }
+  }
+
+  /** En Android el escáner necesita un módulo de Google Play Services; se descarga la primera vez. */
+  private async asegurarModuloEscaner(): Promise<boolean> {
+    if (Capacitor.getPlatform() !== 'android') {
+      return true;
+    }
+    const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
+    if (available) {
+      return true;
     }
 
-    const { barcodes } = await BarcodeScanner.scan();
-    this.barcodes.push(...barcodes);
-
-    await this.procesarEscaneados();
+    this.presentAlert(
+      'Preparando el escáner',
+      'Se está descargando un componente de Google. Necesitas internet; vuelve a pulsar Escanear en unos segundos.'
+    );
+    await BarcodeScanner.installGoogleBarcodeScannerModule();
+    return false;
   }
 
   private async procesarEscaneados(): Promise<void> {
@@ -104,15 +137,24 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   }
   
 
-  async requestLocationPermission(): Promise<void> {
+  async requestLocationPermission(): Promise<boolean> {
     try {
       const permission = await Geolocation.requestPermissions();
       if (permission.location !== 'granted') {
-        this.presentAlert('Permiso Denegado', 'Por favor, permita el acceso a la ubicación.');
+        this.presentAlert('Permiso Denegado', 'Permite el acceso a la ubicación en los ajustes del celular.');
+        return false;
       }
+      return true;
     } catch (error) {
       console.error('Error al solicitar permisos de ubicación:', error);
-      this.presentAlert('Error', 'No se pudo solicitar el permiso de ubicación.');
+      const apagado = String((error as { message?: string } | null)?.message ?? '').includes('not enabled');
+      this.presentAlert(
+        apagado ? 'Ubicación apagada' : 'Error',
+        apagado
+          ? 'Activa la ubicación (GPS) del celular y vuelve a pulsar Escanear.'
+          : 'No se pudo solicitar el permiso de ubicación.'
+      );
+      return false;
     }
   }
 
