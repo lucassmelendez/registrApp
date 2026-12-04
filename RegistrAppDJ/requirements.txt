@@ -1,7 +1,7 @@
-Django==5.1.2
-djangorestframework==3.15.2
+Django==5.2.17
+djangorestframework==3.18.2
 django-cors-headers==4.5.0
 reportlab
-pillow==11.0.0
+pillow==13.0.0
 gunicorn
 whitenoise==6.7.0
