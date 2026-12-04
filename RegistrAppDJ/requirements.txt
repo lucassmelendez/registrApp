@@ -1,0 +1,6 @@
+Django==5.1.2
+djangorestframework==3.15.2
+django-cors-headers==4.5.0
+reportlab
+pillow==11.0.0
+gunicorn

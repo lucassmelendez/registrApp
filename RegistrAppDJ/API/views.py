@@ -26,6 +26,10 @@ class AlumnoViewSet(generics.ListCreateAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
+class AlumnoDetailView(generics.DestroyAPIView):
+    queryset = alumno.objects.all()
+    serializer_class = AlumnoSerializer
+
 class MateriasViewSet(generics.ListCreateAPIView):
     queryset = materias.objects.all()
     serializer_class = MateriasSerializer
@@ -153,25 +157,6 @@ def generar_pdf_alumnos(request):
     p.save()
     return response
 
-@csrf_exempt
-@api_view(['POST'])
-def guardar_alumno(request):
-    try:
-        data = json.loads(request.body)
-        nuevo_alumno = alumno(
-            nombre=data['nombre'],
-            apellido=data['apellido'],
-            edad=data['edad'],
-            correo=data['correo'],
-            password=data['password'],
-            password2=data['password2'],
-            asistencia=data.get('asistencia', 0) 
-        )
-        nuevo_alumno.save()
-        return Response({"mensaje": "Alumno guardado en Django"}, status=status.HTTP_201_CREATED)
-    except Exception as e:
-        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
 from .models import alumno, materias, Asistencia  # Asegúrate de que los modelos están importados correctamente
 
 @api_view(['GET'])
@@ -269,7 +254,7 @@ class AsistenciaListView(APIView):
 def get_alumno_id(request, email):
     try:
         # Buscar el alumno por correo
-        alumno = alumno.objects.get(email=email)
-        return JsonResponse({"alumnoId": alumno.id})
+        alumno_obj = alumno.objects.get(correo__iexact=email.strip())
+        return JsonResponse({"alumnoId": alumno_obj.id})
     except alumno.DoesNotExist:
         return JsonResponse({"error": "Alumno no encontrado"}, status=404)

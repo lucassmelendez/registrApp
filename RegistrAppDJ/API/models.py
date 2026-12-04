@@ -17,8 +17,8 @@ class alumno(models.Model):
     apellido = models.CharField(max_length=100)
     edad = models.IntegerField()
     correo = models.EmailField(unique=True)
-    password = models.CharField(max_length=100)
-    password2 = models.CharField(max_length=100)
+    password = models.CharField(max_length=128)
+    password2 = models.CharField(max_length=128, blank=True, default='')
     asistencia = models.IntegerField(default=0)
 
     def __str__(self):
@@ -49,13 +49,24 @@ class profesor(models.Model):  # Cambié el nombre a singular
     curso = models.CharField(max_length=50, null=False)
     edad = models.IntegerField()
     nombre = models.CharField(max_length=50, null=False)
-    password = models.CharField(max_length=20, null=False)
-    password2 = models.CharField(max_length=20, null=False)
+    password = models.CharField(max_length=128, null=False)
+    password2 = models.CharField(max_length=128, blank=True, default='')
 
     def __str__(self) -> str:
         return f"{self.nombre} {self.apellido}"
 
     def clean(self):
         super().clean()
-        if self.password != self.password2:
-            raise ValidationError("Las contraseñas no coinciden.")
+
+
+
+class PasswordResetCode(models.Model):
+    correo = models.CharField(max_length=254, db_index=True)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Reset {self.correo} ({'usado' if self.used else 'pendiente'})"

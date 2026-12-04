@@ -2,14 +2,14 @@ from django.urls import re_path as url
 from .views import *
 from rest_framework.urlpatterns import format_suffix_patterns
 from django.urls import path
-from . import views
+from . import views, auth_views
 from .views import (
     UsuarioViewSet,
     AlumnoViewSet,
     MateriasViewSet,
     ProfesorViewSet,
     IncrementarAsistenciaView,
-    guardar_alumno,
+    AlumnoDetailView,
     generar_pdf_alumnos,
     asistencias_por_materia,
 )
@@ -22,7 +22,12 @@ urlpatterns = [
     path('api/asistencias/', AsistenciaListView.as_view(), name='asistencia-list'),
     path('api/incrementar_asistencia/', IncrementarAsistenciaView.as_view(), name='incrementar-asistencia'),
     url(r'^api/alumno/pdf/$', generar_pdf_alumnos, name='generar-pdf-alumnos'),
-    path('api/guardar-alumno/', guardar_alumno, name='guardar_alumno'),
+    path('api/alumno/<int:pk>/', AlumnoDetailView.as_view(), name='alumno-detail'),
+    path('api/auth/registro/', auth_views.registro, name='auth-registro'),
+    path('api/auth/login/', auth_views.login, name='auth-login'),
+    path('api/auth/correo-existe/', auth_views.correo_existe, name='auth-correo-existe'),
+    path('api/auth/restablecer/solicitar/', auth_views.restablecer_solicitar, name='auth-restablecer-solicitar'),
+    path('api/auth/restablecer/confirmar/', auth_views.restablecer_confirmar, name='auth-restablecer-confirmar'),
     path('api/asistencias_por_materia/', asistencias_por_materia, name='asistencias_por_materia'),
     path('api/alumno-id/<str:email>/', views.get_alumno_id, name='get_alumno_id'),
 ]
