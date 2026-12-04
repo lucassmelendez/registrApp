@@ -11,6 +11,17 @@
     <p class="page__lead">Elige la materia para la que quieres generar el código de asistencia.</p>
 
     <div class="panel">
+      <p class="state" *ngIf="cargando">Cargando cursos...</p>
+
+      <div class="state state--error" *ngIf="!cargando && error" role="alert">
+        <p>No se pudieron cargar tus cursos.</p>
+        <ion-button fill="outline" color="dark" (click)="cargarMaterias()">Reintentar</ion-button>
+      </div>
+
+      <p class="state" *ngIf="!cargando && !error && materiasDelProfesor.length === 0">
+        Aún no tienes cursos asignados. Pide que te los asignen desde el panel de administración.
+      </p>
+
       <ul class="rows">
         <!-- Iterar sobre las materias del profesor -->
         <li *ngFor="let materia of materiasDelProfesor">

@@ -9,7 +9,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from './servicios/auth.service';
 //Librerias:
 import { QrCodeModule } from 'ng-qrcode';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { AuthInterceptor } from './servicios/auth.interceptor';
 
 @NgModule({
   declarations: [AppComponent],
@@ -20,6 +21,7 @@ import { HttpClientModule } from '@angular/common/http';
   ],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
       AuthService,
+      { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
      provideAnimationsAsync()],
   bootstrap: [AppComponent],
 })

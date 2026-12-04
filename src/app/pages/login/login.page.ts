@@ -31,12 +31,12 @@ export class LoginPage implements OnInit {
       // Validar credenciales contra el servidor
       const respuesta = await this.personasService.loginCompleto(email, password);
       if (respuesta) {
-        this.authService.login(email, respuesta.tipo, respuesta.usuario.id, respuesta.token);
+        this.authService.login(respuesta);
       }
       const user = respuesta ? this.authService.getUser() : null;
 
       if (user) {
-        localStorage.setItem('usuario', user.email);
+        // authService.login ya guardó 'usuario' (correo normalizado del servidor) y 'tipoUsuario'
 
         // Navegar basado en el rol
         if (user.role === 'profesor') {
