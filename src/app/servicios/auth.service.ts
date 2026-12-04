@@ -6,11 +6,13 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
   private user: { email: string; role: string; alumnoId?: number } | null = null;
+  private token: string | null = null;
 
   constructor(private router: Router) {}
 
   // tipo e id vienen del servidor tras validar las credenciales
-  login(email: string, tipo?: string, id?: number | string) {
+  login(email: string, tipo?: string, id?: number | string, token?: string) {
+    this.token = token ?? null;
     const role = tipo ?? this.getUserRole(email);
     this.user = {
       email,
@@ -22,6 +24,7 @@ export class AuthService {
 
   logout() {
     this.user = null;
+    this.token = null;
     this.router.navigate(['/login']);
   }
 
@@ -36,6 +39,10 @@ export class AuthService {
       return 'profesor';
     }
     return 'invitado';
+  }
+
+  getToken(): string | null {
+    return this.token;
   }
 
   getUser(): { email: string; role: string; alumnoId?: number } | null {

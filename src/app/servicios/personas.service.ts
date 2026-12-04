@@ -4,11 +4,13 @@ import { Alumno } from '../model/alumno';
 import { Observable } from 'rxjs';
 import { Profesor } from '../model/profesor';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from './auth.service';
 import { environment } from 'src/environments/environment';
 
 export interface LoginRespuesta {
   tipo: 'alumno' | 'profesor';
   usuario: Alumno | Profesor;
+  token?: string;
 }
 
 @Injectable({
@@ -18,7 +20,7 @@ export class PersonasService {
 
   private api = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private auth: AuthService) {}
 
   grabar(persona: Persona): Promise<any> {
     const datos = { ...persona, edad: persona.edad ?? 0 };
@@ -39,7 +41,8 @@ export class PersonasService {
   }
 
   eliminar(id: any): Promise<any> {
-    return this.http.delete(`${this.api}/alumno/${id}/`).toPromise();
+    const headers = { Authorization: `Bearer ${this.auth.getToken() ?? ''}` };
+    return this.http.delete(`${this.api}/alumno/${id}/`, { headers }).toPromise();
   }
 
   async loginCompleto(email: string, password: string): Promise<LoginRespuesta | null> {

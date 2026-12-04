@@ -30,6 +30,13 @@ class AlumnoDetailView(generics.DestroyAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
+    def delete(self, request, *args, **kwargs):
+        from .auth_views import read_token
+        datos = read_token(request)
+        if not datos or datos.get('tipo') != 'profesor':
+            return Response({'error': 'No autorizado.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().delete(request, *args, **kwargs)
+
 class MateriasViewSet(generics.ListCreateAPIView):
     queryset = materias.objects.all()
     serializer_class = MateriasSerializer

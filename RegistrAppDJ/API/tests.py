@@ -205,12 +205,18 @@ class ListadosTests(TestCase):
         self.assertTrue(check_password('abc12345', a.password))
         self.assertEqual(a.correo, 'n@duocuc.cl')
 
-    def test_delete_alumno(self):
+    def test_delete_alumno_requires_professor_token(self):
+        from .auth_views import make_token
         a = alumno.objects.create(nombre='A', apellido='B', edad=20, correo='a@duocuc.cl', password='p')
-        r = self.c.delete(f'/api/alumno/{a.id}/')
-        self.assertEqual(r.status_code, 204)
+        url = f'/api/alumno/{a.id}/'
+        self.assertEqual(self.c.delete(url).status_code, 403)
+        self.assertEqual(self.c.delete(url, HTTP_AUTHORIZATION='Bearer basura').status_code, 403)
+        self.assertEqual(self.c.delete(url, HTTP_AUTHORIZATION='Bearer ' + make_token('alumno', a.id)).status_code, 403)
+        self.assertTrue(alumno.objects.exists())
+        auth = {'HTTP_AUTHORIZATION': 'Bearer ' + make_token('profesor', 1)}
+        self.assertEqual(self.c.delete(url, **auth).status_code, 204)
         self.assertFalse(alumno.objects.exists())
-        self.assertEqual(self.c.delete(f'/api/alumno/{a.id}/').status_code, 404)  # DRF JSON 404
+        self.assertEqual(self.c.delete(url, **auth).status_code, 404)  # DRF JSON 404
 
     def test_guardar_alumno_removido(self):
         with self.assertRaises(Resolver404):

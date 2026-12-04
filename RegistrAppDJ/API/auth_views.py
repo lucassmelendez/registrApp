@@ -8,6 +8,7 @@ from django.contrib.auth.hashers import (
     identify_hasher,
     make_password,
 )
+from django.core import signing
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
@@ -60,6 +61,25 @@ def _find_user(correo: str):
     if obj:
         return 'profesor', obj
     return None, None
+
+
+TOKEN_SALT = 'registrapp-auth'
+TOKEN_MAX_AGE = 8 * 60 * 60  # seconds
+
+
+def make_token(tipo: str, user_id: int) -> str:
+    return signing.dumps({'tipo': tipo, 'id': user_id}, salt=TOKEN_SALT)
+
+
+def read_token(request):
+    """Return the token payload from 'Authorization: Bearer <token>', or None."""
+    header = request.META.get('HTTP_AUTHORIZATION', '')
+    if not header.startswith('Bearer '):
+        return None
+    try:
+        return signing.loads(header[7:], salt=TOKEN_SALT, max_age=TOKEN_MAX_AGE)
+    except signing.BadSignature:
+        return None
 
 
 def _usuario_payload(tipo: str, obj) -> dict:
@@ -135,7 +155,7 @@ def login(request):
                     obj.password = hash_password(password)
                     obj.password2 = ''
                     obj.save(update_fields=['password', 'password2'])
-                return Response({'tipo': tipo, 'usuario': _usuario_payload(tipo, obj)})
+                return Response({'tipo': tipo, 'usuario': _usuario_payload(tipo, obj), 'token': make_token(tipo, obj.id)})
     return invalid
 
 

@@ -31,7 +31,7 @@ export class LoginPage implements OnInit {
       // Validar credenciales contra el servidor
       const respuesta = await this.personasService.loginCompleto(email, password);
       if (respuesta) {
-        this.authService.login(email, respuesta.tipo, respuesta.usuario.id);
+        this.authService.login(email, respuesta.tipo, respuesta.usuario.id, respuesta.token);
       }
       const user = respuesta ? this.authService.getUser() : null;
 
