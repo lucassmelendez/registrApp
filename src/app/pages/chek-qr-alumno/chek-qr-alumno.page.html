@@ -31,12 +31,5 @@
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
       Este dispositivo no permite escanear códigos QR.
     </p>
-
-    <ion-list class="panel results" *ngIf="barcodes && barcodes.length">
-      <ion-item *ngFor="let barcode of barcodes" lines="full">
-        <ion-label position="stacked">{{ barcode.format }}</ion-label>
-        <ion-input type="text" [value]="barcode.rawValue"></ion-input>
-      </ion-item>
-    </ion-list>
   </div>
 </ion-content>
