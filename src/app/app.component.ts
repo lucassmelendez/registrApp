@@ -63,23 +63,14 @@ export class AppComponent {
       return;
     }
 
-    const email = localStorage.getItem('usuario');
-    if (!email) {
-      console.error('Email no encontrado, redirigiendo a login');
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    // Verifica el dominio del correo para determinar la navegación
-    if (email.endsWith('@profesor.duoc.cl')) {
-      this.menu.close();
+    // The role comes from the server-validated session, not from the email domain.
+    const role = this.authService.getUser()?.role;
+    this.menu.close();
+    if (role === 'profesor') {
       this.router.navigate(['/home-profe']);
-    } else if (email.endsWith('@duocuc.cl')) {
-      this.menu.close();
+    } else if (role === 'alumno') {
       this.router.navigate(['/home-alumno']);
     } else {
-      console.error('Tipo de usuario no reconocido, redirigiendo a login');
-      this.menu.close();
       this.router.navigate(['/login']);
     }
   }
