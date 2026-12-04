@@ -20,18 +20,21 @@ export class MateriaAlumnPage implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.alumnoId = this.authService.getCurrentAlumnoId(); // Obtén el alumnoId automáticamente
-    console.log('Alumno ID:', this.alumnoId); // Asegúrate de que el alumnoId sea correcto
+    this.alumnoId = this.authService.getCurrentAlumnoId();
+  }
+
+  /** Ionic keeps this page alive, so the days are reloaded every time the student comes back to it. */
+  ionViewWillEnter() {
+    this.alumnoId = this.authService.getCurrentAlumnoId();
     this.loadMateriasConAsistencias();
   }
 
   loadMateriasConAsistencias() {
     this.crudAPIService.getMateriasConAsistencias().subscribe(
       (data: MateriaCurso[]) => {
-        console.log('Datos recibidos de la API:', data); // Verifica que la API envía los datos esperados
         this.materias = data.map(materia => {
           const asistenciaDelAlumno = materia.asistencias.find(
-            asistencia => asistencia.alumno_id === this.alumnoId
+            asistencia => asistencia.alumno === this.alumnoId
           );
   
           return {
@@ -39,7 +42,6 @@ export class MateriaAlumnPage implements OnInit {
             asistenciaAlumno: asistenciaDelAlumno ? asistenciaDelAlumno.asistencia : 0
           };
         });
-        console.log('Materias con asistencia:', this.materias); // Verifica cómo quedan las materias
       },
       (error) => {
         console.error('Error al cargar materias:', error);
