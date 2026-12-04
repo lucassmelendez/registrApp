@@ -26,24 +26,35 @@ class AlumnoViewSet(generics.ListCreateAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
+def _solo_profesor(request):
+    """Return a 403 Response unless the request carries a valid professor token."""
+    from .auth_views import read_token
+    datos = read_token(request)
+    if not datos or datos.get('tipo') != 'profesor':
+        return Response({'error': 'No autorizado.'}, status=status.HTTP_403_FORBIDDEN)
+    return None
+
+
 class AlumnoDetailView(generics.DestroyAPIView):
     queryset = alumno.objects.all()
     serializer_class = AlumnoSerializer
 
     def delete(self, request, *args, **kwargs):
-        from .auth_views import read_token
-        datos = read_token(request)
-        if not datos or datos.get('tipo') != 'profesor':
-            return Response({'error': 'No autorizado.'}, status=status.HTTP_403_FORBIDDEN)
-        return super().delete(request, *args, **kwargs)
+        return _solo_profesor(request) or super().delete(request, *args, **kwargs)
 
 class MateriasViewSet(generics.ListCreateAPIView):
     queryset = materias.objects.all()
     serializer_class = MateriasSerializer
 
+    def post(self, request, *args, **kwargs):
+        return _solo_profesor(request) or super().post(request, *args, **kwargs)
+
 class ProfesorViewSet(generics.ListCreateAPIView):
     queryset = profesor.objects.all()
     serializer_class = ProfesorSerializer
+
+    def post(self, request, *args, **kwargs):
+        return _solo_profesor(request) or super().post(request, *args, **kwargs)
 
 class IncrementarAsistenciaView(APIView):
     def post(self, request):

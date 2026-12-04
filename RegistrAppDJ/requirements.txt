@@ -4,3 +4,4 @@ django-cors-headers==4.5.0
 reportlab
 pillow==11.0.0
 gunicorn
+whitenoise==6.7.0

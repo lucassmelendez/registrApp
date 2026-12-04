@@ -9,7 +9,13 @@ services:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
       DJANGO_DEBUG: "false"
       # nginx forwards requests with Host: registrapp-api.
-      DJANGO_ALLOWED_HOSTS: registrapp-api,localhost
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-registrapp-api,localhost}
+      # Needed for the admin login behind your domain, e.g. https://app.example.com
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      # Optional admin account, created on start when both are set.
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@example.com}
       SQLITE_PATH: /data/db.sqlite3
       # Password-reset emails. Empty = codes are printed in the container logs.
       EMAIL_HOST: ${EMAIL_HOST:-}

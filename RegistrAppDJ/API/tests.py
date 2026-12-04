@@ -218,6 +218,25 @@ class ListadosTests(TestCase):
         self.assertFalse(alumno.objects.exists())
         self.assertEqual(self.c.delete(url, **auth).status_code, 404)  # DRF JSON 404
 
+    def test_crear_profesor_y_materia_requiere_token_de_profesor(self):
+        from .auth_views import make_token
+        prof = {'nombre': 'P', 'apellido': 'Q', 'edad': 40, 'correo': 'nuevo@profesor.duoc.cl',
+                'curso': 'X', 'password': 'abc12345', 'password2': 'abc12345'}
+        mat = {'nombre': 'Calculo', 'correo_profe': 'nuevo@profesor.duoc.cl',
+               'totalClases': 10, 'duracion_en_min': 90}
+        alu = 'Bearer ' + make_token('alumno', 1)
+        pro = 'Bearer ' + make_token('profesor', 1)
+        for url, datos in (('/api/profesor/', prof), ('/api/materias/', mat)):
+            self.assertEqual(self.c.post(url, datos, format='json').status_code, 403)
+            self.assertEqual(self.c.post(url, datos, format='json', HTTP_AUTHORIZATION=alu).status_code, 403)
+            # Listing stays public: the app reads it before logging in.
+            self.assertEqual(self.c.get(url).status_code, 200)
+        self.assertFalse(profesor.objects.exists())
+        self.assertFalse(materias.objects.exists())
+        self.assertEqual(self.c.post('/api/profesor/', prof, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
+        self.assertEqual(self.c.post('/api/materias/', mat, format='json', HTTP_AUTHORIZATION=pro).status_code, 201)
+        self.assertTrue(check_password('abc12345', profesor.objects.get().password))
+
     def test_guardar_alumno_removido(self):
         with self.assertRaises(Resolver404):
             resolve('/api/guardar-alumno/')
