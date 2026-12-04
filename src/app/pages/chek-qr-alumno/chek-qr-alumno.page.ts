@@ -1,7 +1,7 @@
 // chek-qr-alumno.page.ts
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
-import { Barcode, BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { Barcode, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import jsQR from 'jsqr';
 import { AlertController , NavController} from '@ionic/angular';
 import { Geolocation } from '@capacitor/geolocation';
@@ -37,17 +37,9 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    if (!Capacitor.isNativePlatform()) {
-      // En web el navegador pide el permiso de ubicación por sí mismo al escanear.
-      // Si no es contexto seguro se deja el botón activo para explicar el motivo.
-      this.isSupported = !!navigator.mediaDevices?.getUserMedia || !window.isSecureContext;
-      return;
-    }
-
-    // Verificar si el escáner de código de barras es compatible
-    BarcodeScanner.isSupported().then((result) => {
-      this.isSupported = result.supported;
-    });
+    // Web y app usan el mismo escáner (cámara del WebView + jsQR), sin componentes extra de Google.
+    // Si no es contexto seguro se deja el botón activo para explicar el motivo.
+    this.isSupported = !!navigator.mediaDevices?.getUserMedia || !window.isSecureContext;
   }
 
   ngOnDestroy() {
@@ -59,60 +51,12 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   }
 
   async scan(): Promise<void> {
-    if (!Capacitor.isNativePlatform()) {
-      await this.iniciarEscaneoWeb();
+    // En el celular la ubicación se pide antes para avisar de inmediato si el GPS está apagado.
+    // En la web el navegador la pide por sí mismo al terminar de escanear.
+    if (Capacitor.isNativePlatform() && !(await this.requestLocationPermission())) {
       return;
     }
-
-    try {
-      // La ubicación se pide antes de escanear para avisar de inmediato si el GPS está apagado.
-      if (!(await this.requestLocationPermission())) {
-        return;
-      }
-
-      const granted = await this.requestPermissions();
-      if (!granted) {
-        this.presentAlert(
-          'Permiso Denegado',
-          'Permite el uso de la cámara en los ajustes del celular para escanear.'
-        );
-        return;
-      }
-
-      if (!(await this.asegurarModuloEscaner())) {
-        return;
-      }
-
-      const { barcodes } = await BarcodeScanner.scan();
-      this.barcodes.push(...barcodes);
-
-      await this.procesarEscaneados();
-    } catch (error) {
-      const mensaje = String((error as { message?: string } | null)?.message ?? error);
-      if (mensaje.toLowerCase().includes('canceled')) {
-        return; // El usuario cerró el escáner.
-      }
-      console.error('Error al escanear:', error);
-      this.presentAlert('Error', `No se pudo abrir el escáner. ${mensaje}`);
-    }
-  }
-
-  /** En Android el escáner necesita un módulo de Google Play Services; se descarga la primera vez. */
-  private async asegurarModuloEscaner(): Promise<boolean> {
-    if (Capacitor.getPlatform() !== 'android') {
-      return true;
-    }
-    const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
-    if (available) {
-      return true;
-    }
-
-    this.presentAlert(
-      'Preparando el escáner',
-      'Se está descargando un componente de Google. Necesitas internet; vuelve a pulsar Escanear en unos segundos.'
-    );
-    await BarcodeScanner.installGoogleBarcodeScannerModule();
-    return false;
+    await this.iniciarEscaneoWeb();
   }
 
   private async procesarEscaneados(): Promise<void> {
@@ -120,7 +64,7 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
     this.asistenciaService.actualizarCorreosEscaneados(correosEscaneados);
 
     const ubicacionOk = await this.obtenerUbicacion();
-    if (!ubicacionOk && !Capacitor.isNativePlatform()) {
+    if (!ubicacionOk) {
       return;
     }
     if (this.isDentroDelRango()) {
@@ -130,12 +74,6 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
       this.presentAlert('Fuera de Rango', 'Estás fuera del rango del edificio de DuocUC.');
     }
   }
-
-  async requestPermissions(): Promise<boolean> {
-    const { camera } = await BarcodeScanner.requestPermissions();
-    return camera === 'granted' || camera === 'limited';
-  }
-  
 
   async requestLocationPermission(): Promise<boolean> {
     try {
@@ -228,7 +166,7 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   private mensajeErrorCamara(error: unknown): string {
     const nombre = (error as { name?: string } | null)?.name ?? '';
     if (nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError' || nombre === 'SecurityError') {
-      return 'Permiso de cámara denegado. Actívalo en la configuración del navegador.';
+      return 'Permiso de cámara denegado. Actívalo en los ajustes del navegador o del celular.';
     }
     if (nombre === 'NotFoundError' || nombre === 'DevicesNotFoundError' || nombre === 'OverconstrainedError') {
       return 'No se encontró una cámara disponible en este dispositivo.';
