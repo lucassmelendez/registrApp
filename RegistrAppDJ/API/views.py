@@ -167,7 +167,7 @@ def asistencias_por_materia(request):
 
         alumnos_qs = alumno.objects.all() if solo_alumno is None else alumno.objects.filter(id=solo_alumno)
         for alumno_obj in alumnos_qs:
-            alumno_asistencias = asistencias.filter(alumno=alumno_obj)
+            alumno_asistencias = asistencias.filter(alumno=alumno_obj, presente=True)
             asistencia_count = alumno_asistencias.count()
             if asistencia_count > 0:
                 asistencia_info["asistencias"].append({
