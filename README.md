@@ -76,13 +76,14 @@ Set them in `.env` (read by `docker-compose.yml`) or in your deployment platform
 | `DJANGO_SUPERUSER_USERNAME` | no | empty | With the password below, creates an admin account on start. |
 | `DJANGO_SUPERUSER_PASSWORD` | no | empty | Password for that account. Use a long one. |
 | `DJANGO_SUPERUSER_EMAIL` | no | `admin@example.com` | Email of that account. |
+| `CORS_ALLOWED_ORIGINS` | for the Android app | empty | Comma-separated origins allowed to call the API from another origin. The Android app uses `https://localhost`. |
 | `DJANGO_TOKEN_MAX_AGE_DAYS` | no | `30` | How long a login lasts. |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | no | empty | SMTP for the password-reset emails. |
 
 Without `EMAIL_HOST`, password-reset codes are printed in the API logs
 (`docker logs registrapp-api`) instead of being emailed.
 
-Other settings (`DJANGO_DEBUG`, `SQLITE_PATH`, `CORS_ALLOWED_ORIGINS`, `EMAIL_BACKEND`) have safe defaults
+Other settings (`DJANGO_DEBUG`, `SQLITE_PATH`, `EMAIL_BACKEND`) have safe defaults
 and are already handled by the compose file.
 
 ## Admin: create courses and teachers
@@ -166,11 +167,20 @@ The API address comes from `src/environments/environment.ts` (development) and
 
 ## Mobile app
 
+The native app is not served from the API's domain, so it talks to the server by its full
+address, set in `src/environments/environment.android.ts`. Change it there if your domain differs.
+
+1. On the server, allow the app's origin: set `CORS_ALLOWED_ORIGINS=https://localhost` and redeploy.
+2. Build and install:
+
 ```bash
-npm run build
-npx cap sync android
-npx cap open android
+npm run build:android                 # builds the web code with the Android settings and syncs it
+cd android && ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Requirements: JDK 17, the Android SDK (`ANDROID_HOME`) and, to install from the terminal, a phone
+with USB debugging on. You can also copy the APK to the phone and open it.
 
 The Android project is in `android/`. Signing keystores (`*.jks`) are not tracked by git (see `.gitignore`):
 keep yours somewhere safe.
