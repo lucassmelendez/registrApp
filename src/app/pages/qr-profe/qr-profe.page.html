@@ -13,6 +13,7 @@
     <div class="qr-layout">
       <div class="panel qr-box">
         <qr-code
+          *ngIf="valorQR"
           [value]="valorQR"
           size="400"
           errorCorrectionLevel="M">
@@ -21,8 +22,6 @@
 
       <div class="qr-info">
         <h2 class="qr-info__time">Tiempo restante: {{ tiempoRestante }} segundos</h2>
-
-        <div style="display: none;">{{ valorQR }}</div>
 
         <div *ngIf="mensajeEstado" class="estado-mensaje">{{ mensajeEstado }}</div>
 

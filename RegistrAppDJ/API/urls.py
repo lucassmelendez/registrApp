@@ -2,7 +2,7 @@ from django.urls import re_path as url
 from .views import *
 from rest_framework.urlpatterns import format_suffix_patterns
 from django.urls import path
-from . import views, auth_views
+from . import views, auth_views, asistencia_qr
 from .views import (
     UsuarioViewSet,
     AlumnoViewSet,
@@ -19,6 +19,9 @@ urlpatterns = [
     path('api/alumno/', AlumnoViewSet.as_view(), name='alumno-list'),
     path('api/materias/', MateriasViewSet.as_view(), name='materias-list'),
     path('api/profesor/', ProfesorViewSet.as_view(), name='profesor-list'),
+    path('api/qr/', asistencia_qr.emitir_qr, name='qr-emitir'),
+    path('api/asistencias/marcar/', asistencia_qr.marcar_asistencia, name='asistencia-marcar'),
+    path('api/asistencias/presentes/', asistencia_qr.presentes, name='asistencia-presentes'),
     path('api/asistencias/', AsistenciaListView.as_view(), name='asistencia-list'),
     path('api/incrementar_asistencia/', IncrementarAsistenciaView.as_view(), name='incrementar-asistencia'),
     url(r'^api/alumno/pdf/$', generar_pdf_alumnos, name='generar-pdf-alumnos'),

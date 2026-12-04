@@ -52,9 +52,9 @@ export class CursosQRPage implements OnInit {
     });
   }
 
-  generarQrParaCurso(cursoId: string,cursoName: string) {
-    localStorage.setItem('cursoIdSeleccionado', cursoId);
-    localStorage.setItem('nombreCurso', cursoName);
+  generarQrParaCurso(materia: MateriaCurso) {
+    localStorage.setItem('cursoIdSeleccionado', String(materia.id));
+    localStorage.setItem('nombreCurso', materia.nombre);
     this.router.navigate(['/qr-profe']); // Navega al componente QR
   }
 }

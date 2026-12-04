@@ -27,5 +27,20 @@ export class ApiMateriasService {
     return this.http.post(`${this.api}/asistencias/`, asistenciaData);
   }
 
+  /** Teacher: asks the server for a signed QR code for one of their courses. */
+  emitirQr(materiaId: number): Observable<{ token: string; expira_en: number; materia: string }> {
+    return this.http.post<{ token: string; expira_en: number; materia: string }>(`${this.api}/qr/`, { materia: materiaId });
+  }
+
+  /** Student: sends a scanned QR code to be recorded as present. */
+  marcarAsistencia(token: string): Observable<{ materia: string; ya_registrada: boolean }> {
+    return this.http.post<{ materia: string; ya_registrada: boolean }>(`${this.api}/asistencias/marcar/`, { token });
+  }
+
+  /** Teacher: ids of the students already recorded as present today in a course. */
+  getPresentes(materiaId: number): Observable<{ alumnos: number[] }> {
+    return this.http.get<{ alumnos: number[] }>(`${this.api}/asistencias/presentes/`, { params: { materia: materiaId } });
+  }
+
   
 }

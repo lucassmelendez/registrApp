@@ -1,4 +1,5 @@
 import re
+import time
 from datetime import timedelta
 from io import StringIO
 from unittest.mock import patch
@@ -436,3 +437,134 @@ class InternalHostTests(TestCase):
     def test_unknown_host_is_still_rejected(self):
         response = self.client.get('/api/auth/yo/', HTTP_HOST='evil.example.com')
         self.assertEqual(response.status_code, 400)
+
+
+class AsistenciaQRTests(TestCase):
+    """The teacher's QR carries a signed token; scanning it marks the student present."""
+
+    def setUp(self):
+        self.prof = profesor.objects.create(nombre='Pro', apellido='Fe', edad=40, curso='C',
+                                            correo='p@profesor.duoc.cl', password='x', password2='')
+        self.otro = profesor.objects.create(nombre='Otro', apellido='Fe', edad=40, curso='C',
+                                            correo='o@profesor.duoc.cl', password='x', password2='')
+        self.ana = alumno.objects.create(nombre='Ana', apellido='A', edad=20, correo='ana@duocuc.cl', password='p')
+        self.beto = alumno.objects.create(nombre='Beto', apellido='B', edad=21, correo='beto@duocuc.cl', password='p')
+        self.mat = materias.objects.create(nombre='Calculo', correo_profe='P@profesor.duoc.cl',
+                                           totalClases=10, duracion_en_min=90)
+        self.profe = APIClient()
+        self.profe.credentials(**bearer('profesor', self.prof.id))
+        self.otro_profe = APIClient()
+        self.otro_profe.credentials(**bearer('profesor', self.otro.id))
+        self.alumna = APIClient()
+        self.alumna.credentials(**bearer('alumno', self.ana.id))
+
+    def _qr(self):
+        r = self.profe.post('/api/qr/', {'materia': self.mat.id}, format='json')
+        self.assertEqual(r.status_code, 200)
+        return r.data['token']
+
+    def test_el_profesor_obtiene_un_qr_de_su_curso(self):
+        r = self.profe.post('/api/qr/', {'materia': self.mat.id}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['materia'], 'Calculo')
+        self.assertEqual(r.data['expira_en'], 330)
+        self.assertTrue(r.data['token'])
+
+    def test_no_se_emite_qr_de_un_curso_ajeno_o_inexistente(self):
+        self.assertEqual(self.otro_profe.post('/api/qr/', {'materia': self.mat.id}, format='json').status_code, 404)
+        self.assertEqual(self.profe.post('/api/qr/', {'materia': 999}, format='json').status_code, 404)
+        self.assertEqual(self.profe.post('/api/qr/', {'materia': 'x'}, format='json').status_code, 404)
+        self.assertEqual(self.profe.post('/api/qr/', {}, format='json').status_code, 404)
+
+    def test_el_listado_de_materias_trae_el_id_que_usa_la_app_para_pedir_el_qr(self):
+        r = self.profe.get('/api/materias/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([m['id'] for m in r.data], [self.mat.id])
+
+    def test_un_alumno_no_puede_emitir_qr(self):
+        self.assertEqual(self.alumna.post('/api/qr/', {'materia': self.mat.id}, format='json').status_code, 403)
+
+    def test_escanear_marca_presente_y_el_profesor_lo_ve(self):
+        r = self.alumna.post('/api/asistencias/marcar/', {'token': self._qr()}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data, {'materia': 'Calculo', 'ya_registrada': False})
+        fila = Asistencia.objects.get()
+        self.assertEqual((fila.alumno_id, fila.nombre_id, fila.presente), (self.ana.id, self.mat.id, True))
+        r = self.profe.get(f'/api/asistencias/presentes/?materia={self.mat.id}')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data, {'alumnos': [self.ana.id]})
+
+    def test_escanear_dos_veces_no_duplica(self):
+        token = self._qr()
+        self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json')
+        r = self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.data['ya_registrada'])
+        self.assertEqual(Asistencia.objects.count(), 1)
+
+    def test_qr_alterado_o_basura_es_rechazado(self):
+        for token in (self._qr() + 'x', 'basura', '', None, 123):
+            r = self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json')
+            self.assertEqual(r.status_code, 400, token)
+            self.assertIn('error', r.data)
+        self.assertEqual(self.alumna.post('/api/asistencias/marcar/', {}, format='json').status_code, 400)
+        self.assertEqual(Asistencia.objects.count(), 0)
+
+    def test_un_token_de_sesion_no_sirve_como_qr(self):
+        sesion = make_token('alumno', self.ana.id)
+        r = self.alumna.post('/api/asistencias/marcar/', {'token': sesion}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Asistencia.objects.count(), 0)
+
+    def test_qr_vencido_es_rechazado(self):
+        token = self._qr()
+        with patch('django.core.signing.time.time', return_value=time.time() + 331):
+            r = self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('venció', r.data['error'])
+        self.assertEqual(Asistencia.objects.count(), 0)
+        with patch('django.core.signing.time.time', return_value=time.time() + 300):
+            self.assertEqual(
+                self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json').status_code, 200)
+
+    def test_curso_borrado_responde_404(self):
+        token = self._qr()
+        self.mat.delete()
+        self.assertEqual(self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json').status_code, 404)
+
+    def test_solo_un_alumno_puede_marcar(self):
+        token = self._qr()
+        self.assertEqual(self.profe.post('/api/asistencias/marcar/', {'token': token}, format='json').status_code, 403)
+        self.assertEqual(APIClient().post('/api/asistencias/marcar/', {'token': token}, format='json').status_code, 401)
+
+    def test_un_alumno_borrado_no_puede_marcar(self):
+        token = self._qr()
+        self.ana.delete()
+        r = self.alumna.post('/api/asistencias/marcar/', {'token': token}, format='json')
+        self.assertEqual(r.status_code, 401)
+
+    def test_presentes_solo_hoy_y_solo_del_curso_del_profesor(self):
+        Asistencia.objects.create(alumno=self.beto, nombre=self.mat, presente=True)
+        Asistencia.objects.filter(alumno=self.beto).update(fecha='2024-01-01')
+        Asistencia.objects.create(alumno=self.ana, nombre=self.mat, presente=False)
+        url = f'/api/asistencias/presentes/?materia={self.mat.id}'
+        self.assertEqual(self.profe.get(url).data, {'alumnos': []})
+        self.assertEqual(self.otro_profe.get(url).status_code, 404)
+        self.assertEqual(self.alumna.get(url).status_code, 403)
+        self.assertEqual(self.profe.get('/api/asistencias/presentes/').status_code, 404)
+
+    def test_confirmar_la_lista_no_duplica_a_quien_ya_escaneo(self):
+        self.alumna.post('/api/asistencias/marcar/', {'token': self._qr()}, format='json')
+        datos = {'alumno': self.ana.id, 'materia': self.mat.id, 'presente': True,
+                 'fecha': '2024-05-05T10:00:00.000Z'}
+        r = self.profe.post('/api/asistencias/', datos, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Asistencia.objects.count(), 1)
+        datos['alumno'] = self.beto.id
+        self.assertEqual(self.profe.post('/api/asistencias/', datos, format='json').status_code, 201)
+        self.assertEqual(Asistencia.objects.filter(presente=True).count(), 2)
+
+    def test_confirmar_con_un_curso_ajeno_es_404(self):
+        datos = {'alumno': self.ana.id, 'materia': self.mat.id, 'presente': True}
+        self.assertEqual(self.otro_profe.post('/api/asistencias/', datos, format='json').status_code, 404)
+        self.assertEqual(Asistencia.objects.count(), 0)

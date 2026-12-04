@@ -1,12 +1,13 @@
 // chek-qr-alumno.page.ts
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
-import { Barcode, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import jsQR from 'jsqr';
 import { AlertController , NavController} from '@ionic/angular';
 import { Geolocation } from '@capacitor/geolocation';
 import { campus } from 'src/environments/campus';
-import { AsistenciaService } from 'src/app/servicios/asistencia.service';
+import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 
 @Component({
@@ -24,7 +25,7 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   private frameId: number | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private sesionWeb = 0;
-  barcodes: Barcode[] = [];
+  camaraLista = false;
   userLat: number;
   userLng: number;
   readonly duocLat: number = campus.lat;
@@ -33,7 +34,7 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
 
   constructor(
     private alertController: AlertController,
-    private asistenciaService: AsistenciaService,
+    private apiMateriasService: ApiMateriasService,
     private navCtrl: NavController,
   ) {}
 
@@ -60,19 +61,24 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
     await this.iniciarEscaneoWeb();
   }
 
-  private async procesarEscaneados(): Promise<void> {
-    const correosEscaneados = this.barcodes.map((barcode) => barcode.displayValue);
-    this.asistenciaService.actualizarCorreosEscaneados(correosEscaneados);
-
+  /** Checks the student is on campus, then records the attendance on the server. */
+  private async procesarEscaneo(token: string): Promise<void> {
     const ubicacionOk = await this.obtenerUbicacion();
     if (!ubicacionOk) {
       return;
     }
-    if (this.isDentroDelRango()) {
-      this.presentAlert('Ubicación Correcta', 'Estás dentro del edificio de DuocUC');
-      this.navCtrl.navigateForward(['/check-alumn']);
-    } else {
+    if (!this.isDentroDelRango()) {
       this.presentAlert('Fuera de Rango', 'Estás fuera del rango del edificio de DuocUC.');
+      return;
+    }
+    try {
+      const respuesta = await firstValueFrom(this.apiMateriasService.marcarAsistencia(token));
+      this.presentAlert('Asistencia registrada', `Quedaste presente en ${respuesta.materia}.`);
+      this.navCtrl.navigateForward(['/check-alumn']);
+    } catch (error) {
+      console.error('Error al registrar la asistencia:', error);
+      const detalle = error instanceof HttpErrorResponse ? error.error?.error : undefined;
+      this.presentAlert('No se pudo registrar', detalle ?? 'No se pudo registrar la asistencia. Inténtalo de nuevo.');
     }
   }
 
@@ -149,6 +155,7 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
       video.muted = true;
       video.srcObject = stream;
       await video.play();
+      this.camaraLista = true;
       this.frameId = requestAnimationFrame(() => this.leerFrame(sesion));
     } catch (error) {
       if (sesion !== this.sesionWeb) {
@@ -202,18 +209,13 @@ export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   }
 
   private async alEscanearWeb(texto: string): Promise<void> {
-    const barcode = {
-      format: BarcodeFormat.QrCode,
-      rawValue: texto,
-      displayValue: texto,
-    } as unknown as Barcode;
-    this.barcodes.push(barcode);
-    await this.procesarEscaneados();
+    await this.procesarEscaneo(texto);
   }
 
   private detenerCamaraWeb(): void {
     this.sesionWeb++;
     this.escaneandoWeb = false;
+    this.camaraLista = false;
     if (this.frameId !== null) {
       cancelAnimationFrame(this.frameId);
       this.frameId = null;

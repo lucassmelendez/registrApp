@@ -16,7 +16,10 @@
     </ion-button>
 
     <div class="panel camara" [hidden]="!escaneandoWeb">
-      <video #video class="camara__video" playsinline muted></video>
+      <div class="camara__marco">
+        <video #video class="camara__video" playsinline muted></video>
+        <p class="camara__cargando" *ngIf="!camaraLista">Abriendo cámara…</p>
+      </div>
       <ion-button class="camara__cancel" expand="block" fill="outline" color="dark" (click)="cancelarEscaneoWeb()">
         Cancelar
       </ion-button>

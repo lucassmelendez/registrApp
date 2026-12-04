@@ -1,8 +1,7 @@
 // qr-profe.page.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { NavController } from '@ionic/angular';
-import { HttpClient } from '@angular/common/http';
-import { formatDate } from '@angular/common';
+import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 
 @Component({
   selector: 'app-qr-profe',
@@ -11,15 +10,11 @@ import { formatDate } from '@angular/common';
 })
 export class QrProfePage implements OnInit, OnDestroy {
   valorQR: string = '';
-  valorQRJSON: any = {};
-  correoProfesor: string | null = localStorage.getItem('usuario');
-  nombre: string | null = localStorage.getItem('nombreCurso');
   tiempoRestante: number = 300; // 5 minutos en segundos
   intervalId: any;
   mensajeEstado: string = '';
-  codigoQR: number = 1; // Variable para el contador de códigos QR
 
-  constructor(private navCtrl: NavController, private http: HttpClient) {}
+  constructor(private navCtrl: NavController, private apiMateriasService: ApiMateriasService) {}
 
   ngOnInit() {
     if (!localStorage.getItem('cursoIdSeleccionado')) {
@@ -28,11 +23,6 @@ export class QrProfePage implements OnInit, OnDestroy {
     }
     this.actualizarQr();
     this.iniciarTemporizador();
-
-    const contadorGuardado = localStorage.getItem('codigoQR');
-    if (contadorGuardado) {
-      this.codigoQR = parseInt(contadorGuardado, 10);
-    }
   }
 
   ngOnDestroy() {
@@ -65,25 +55,19 @@ export class QrProfePage implements OnInit, OnDestroy {
     this.navCtrl.navigateForward('/asistencia-alumn');
   }
 
+  /** The QR holds a code signed by the server, so students cannot forge it. */
   actualizarQr() {
-    const cursoIdSeleccionado: string | null = localStorage.getItem('cursoIdSeleccionado');
-
-    if (cursoIdSeleccionado) {
-      this.codigoQR++;
-      localStorage.setItem('codigoQR', this.codigoQR.toString());
-
-      this.valorQRJSON = {
-        codigocurso: cursoIdSeleccionado,
-        codigoprofe: this.correoProfesor || '',
-        codigonombre: this.nombre || '',
-        fecha: formatDate(new Date(), 'dd/MM/yyyy HH:mm', 'en-US'),
-        codigoqr: this.codigoQR.toString(),
-      };
-      this.valorQR = JSON.stringify(this.valorQRJSON);
-      this.mensajeEstado = 'QR generado correctamente.';
-    } else {
-      this.mensajeEstado = 'Error: No se encontró el ID del curso seleccionado.';
-      console.error('No se encontró el ID del curso seleccionado');
-    }
+    const materiaId = Number(localStorage.getItem('cursoIdSeleccionado'));
+    this.apiMateriasService.emitirQr(materiaId).subscribe({
+      next: (respuesta) => {
+        this.valorQR = respuesta.token;
+        this.mensajeEstado = 'QR generado correctamente.';
+      },
+      error: (error) => {
+        console.error('No se pudo generar el QR:', error);
+        this.valorQR = '';
+        this.mensajeEstado = 'No se pudo generar el QR. Vuelve a elegir el curso e inténtalo de nuevo.';
+      },
+    });
   }
 }
