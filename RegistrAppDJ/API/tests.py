@@ -568,3 +568,41 @@ class AsistenciaQRTests(TestCase):
         datos = {'alumno': self.ana.id, 'materia': self.mat.id, 'presente': True}
         self.assertEqual(self.otro_profe.post('/api/asistencias/', datos, format='json').status_code, 404)
         self.assertEqual(Asistencia.objects.count(), 0)
+
+
+class AsistenciasPorMateriaTests(TestCase):
+    """What the student's "días de asistencia" screen reads."""
+
+    def setUp(self):
+        self.ana = alumno.objects.create(nombre='Ana', apellido='A', edad=20, correo='ana@duocuc.cl', password='p')
+        self.mat = materias.objects.create(nombre='Calculo', correo_profe='p@profesor.duoc.cl',
+                                           totalClases=10, duracion_en_min=90)
+        self.c = APIClient()
+        self.c.credentials(**bearer('alumno', self.ana.id))
+
+    def _filas(self):
+        r = self.c.get('/api/asistencias_por_materia/')
+        self.assertEqual(r.status_code, 200)
+        return next(m for m in r.data if m['id'] == self.mat.id)['asistencias']
+
+    def test_cuenta_los_dias_presentes_y_usa_la_clave_alumno(self):
+        for dia in ('2024-01-01', '2024-01-02'):
+            Asistencia.objects.create(alumno=self.ana, nombre=self.mat, presente=True)
+            Asistencia.objects.filter(alumno=self.ana, fecha__gt='2024-12-31').update(fecha=dia)
+        self.assertEqual(self._filas(), [{'alumno': self.ana.id, 'nombre': 'Ana A', 'asistencia': 2}])
+
+    def test_los_dias_ausente_no_cuentan(self):
+        Asistencia.objects.create(alumno=self.ana, nombre=self.mat, presente=False)
+        self.assertEqual(self._filas(), [])
+        Asistencia.objects.create(alumno=self.ana, nombre=self.mat, presente=True)
+        self.assertEqual([f['asistencia'] for f in self._filas()], [1])
+
+    def test_escanear_se_refleja_en_los_dias_del_alumno(self):
+        prof = profesor.objects.create(nombre='P', apellido='F', edad=40, curso='C',
+                                       correo='p@profesor.duoc.cl', password='x', password2='')
+        profe = APIClient()
+        profe.credentials(**bearer('profesor', prof.id))
+        token = profe.post('/api/qr/', {'materia': self.mat.id}, format='json').data['token']
+        self.assertEqual(self._filas(), [])
+        self.assertEqual(self.c.post('/api/asistencias/marcar/', {'token': token}, format='json').status_code, 200)
+        self.assertEqual([f['asistencia'] for f in self._filas()], [1])
