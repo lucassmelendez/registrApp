@@ -1,12 +1,14 @@
 // qr-profe.page.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NavController } from '@ionic/angular';
 import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 
 @Component({
-  selector: 'app-qr-profe',
-  templateUrl: './qr-profe.page.html',
-  styleUrls: ['./qr-profe.page.scss'],
+    selector: 'app-qr-profe',
+    templateUrl: './qr-profe.page.html',
+    styleUrls: ['./qr-profe.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class QrProfePage implements OnInit, OnDestroy {
   valorQR: string = '';

@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CrudAPIService } from 'src/app/servicios/crud-api.service';
 import { AuthService } from 'src/app/servicios/auth.service';
 import { MateriaCurso } from 'src/app/model/materias'; 
 import { AsistenciaCurso } from 'src/app/model/materias';
 
 @Component({
-  selector: 'app-materia-alumn',
-  templateUrl: './materia-alumn.page.html',
-  styleUrls: ['./materia-alumn.page.scss'],
+    selector: 'app-materia-alumn',
+    templateUrl: './materia-alumn.page.html',
+    styleUrls: ['./materia-alumn.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class MateriaAlumnPage implements OnInit {
   materias: any[] = [];
