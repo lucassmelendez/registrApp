@@ -1,18 +1,45 @@
-.contenedor {
-    margin-top: 100px; /* Ajusta el margen superior según sea necesario */
-    text-align: center; /* Centra el contenido dentro del contenedor */
-}
-
-.contenedor img {
-    border-radius: 25px; /* Aplica bordes redondeados al GIF */
-    border: solid 2px rgb(0, 0, 0); /* Agrega un borde alrededor del GIF */
-    width: 60%; /* Ajusta el ancho al 50% del contenedor */
-    height: auto; /* Mantiene la proporción de la imagen */
-}
-ion-content{
+ion-content {
     --background: transparent;
     background-image: url('../../../assets/img/qrgif.gif');
-    background-size: cover; 
-    background-repeat: repeat; 
+    background-size: 220px 220px;
+    background-repeat: repeat;
     background-position: center;
+}
+
+.intro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.tarjeta {
+    width: min(100%, 340px);
+    padding: 24px 20px;
+    box-sizing: border-box;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.94);
+    border: solid 2px rgb(0, 0, 0);
+    border-radius: 25px;
+}
+
+.tarjeta h2 {
+    margin: 0 0 16px;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #ffcc2f;
+    -webkit-text-stroke: 1.5px #000;
+    paint-order: stroke fill;
+}
+
+.tarjeta img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 16px;
+    border: solid 2px rgb(0, 0, 0);
 }
