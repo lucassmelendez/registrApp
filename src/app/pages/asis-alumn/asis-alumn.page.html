@@ -12,10 +12,12 @@
 
     <div class="panel">
       <ul class="rows">
-        <li class="row-item" *ngFor="let alum of lista_alumno">
-          <span class="row-item__name">{{alum.nombre}} {{alum.apellido}}</span>
-          <ion-button fill="outline" class="btn-danger" (click)="eliminar(alum.id)"> Eliminar</ion-button>
-        </li>
+        @for (alum of lista_alumno; track alum) {
+          <li class="row-item">
+            <span class="row-item__name">{{alum.nombre}} {{alum.apellido}}</span>
+            <ion-button fill="outline" class="btn-danger" (click)="eliminar(alum.id)"> Eliminar</ion-button>
+          </li>
+        }
       </ul>
     </div>
   </div>

@@ -10,17 +10,21 @@
     <h1 class="page__title">Informe de asistencia</h1>
     <p class="page__lead">Días presentes de cada alumno por materia.</p>
 
-    <div class="panel report" *ngFor="let materia of materiasDelProfesor">
-      <h2 class="report__course">{{ materia.nombre }}</h2>
-      <div class="report__scroll">
-        <ul class="report__list">
-          <li class="report__row" *ngFor="let alumno of getUniqueAlumnos(materia.asistencias)">
-            <span class="report__name">{{ getStudentName(alumno) }}</span>
-            <span class="report__count">{{ contarAsistenciasPorAlumno(materia.asistencias)[alumno] || 0 }} Días Presentes</span>
-          </li>
-        </ul>
+    @for (materia of materiasDelProfesor; track materia) {
+      <div class="panel report">
+        <h2 class="report__course">{{ materia.nombre }}</h2>
+        <div class="report__scroll">
+          <ul class="report__list">
+            @for (alumno of getUniqueAlumnos(materia.asistencias); track alumno) {
+              <li class="report__row">
+                <span class="report__name">{{ getStudentName(alumno) }}</span>
+                <span class="report__count">{{ contarAsistenciasPorAlumno(materia.asistencias)[alumno] || 0 }} Días Presentes</span>
+              </li>
+            }
+          </ul>
+        </div>
       </div>
-    </div>
+    }
 
     <ion-button id="present-alert" class="report__download">Descargar Informe</ion-button>
 

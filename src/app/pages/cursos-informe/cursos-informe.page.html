@@ -13,12 +13,14 @@
     <div class="panel">
       <ul class="rows">
         <!-- Iterar sobre las materias del profesor -->
-        <li *ngFor="let materia of materiasDelProfesor">
-          <a class="row" routerLink="/informe">
-            <span>{{ materia.nombre }}</span>
-            <ion-icon name="arrow-forward-outline"></ion-icon>
-          </a>
-        </li>
+        @for (materia of materiasDelProfesor; track materia) {
+          <li>
+            <a class="row" routerLink="/informe">
+              <span>{{ materia.nombre }}</span>
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </a>
+          </li>
+        }
       </ul>
     </div>
   </div>
