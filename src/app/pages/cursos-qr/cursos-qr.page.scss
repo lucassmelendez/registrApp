@@ -26,3 +26,14 @@
 }
 
 .rows li:last-child .row { border-bottom: 0; }
+
+.state {
+  margin: 0;
+  padding: 20px;
+  color: var(--ra-muted);
+  font-weight: 600;
+
+  p { margin: 0 0 12px; }
+
+  &--error { color: var(--ra-danger); }
+}

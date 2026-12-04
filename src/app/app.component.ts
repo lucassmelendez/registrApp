@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { AlertController, ModalController, NavController } from '@ionic/angular';
 import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { AuthService } from './servicios/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +16,8 @@ export class AppComponent {
     public alertController: AlertController,
     public navCtrl: NavController,
     private menu: MenuController,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) {}
 
   async salir() {
@@ -31,8 +33,7 @@ export class AppComponent {
         {
           text: 'Sí',
           handler: () => {
-            localStorage.removeItem('usuario');
-            localStorage.removeItem('tipoUsuario');
+            this.authService.clearSession();
             this.navCtrl.navigateRoot('/login');
             this.menu.enable(false);
             this.menu.close(); 
@@ -62,23 +63,14 @@ export class AppComponent {
       return;
     }
 
-    const email = localStorage.getItem('usuario');
-    if (!email) {
-      console.error('Email no encontrado, redirigiendo a login');
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    // Verifica el dominio del correo para determinar la navegación
-    if (email.endsWith('@profesor.duoc.cl')) {
-      this.menu.close();
+    // The role comes from the server-validated session, not from the email domain.
+    const role = this.authService.getUser()?.role;
+    this.menu.close();
+    if (role === 'profesor') {
       this.router.navigate(['/home-profe']);
-    } else if (email.endsWith('@duocuc.cl')) {
-      this.menu.close();
+    } else if (role === 'alumno') {
       this.router.navigate(['/home-alumno']);
     } else {
-      console.error('Tipo de usuario no reconocido, redirigiendo a login');
-      this.menu.close();
       this.router.navigate(['/login']);
     }
   }

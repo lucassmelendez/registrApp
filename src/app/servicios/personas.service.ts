@@ -41,8 +41,7 @@ export class PersonasService {
   }
 
   eliminar(id: any): Promise<any> {
-    const headers = { Authorization: `Bearer ${this.auth.getToken() ?? ''}` };
-    return this.http.delete(`${this.api}/alumno/${id}/`, { headers }).toPromise();
+    return this.http.delete(`${this.api}/alumno/${id}/`).toPromise();
   }
 
   async loginCompleto(email: string, password: string): Promise<LoginRespuesta | null> {
@@ -92,16 +91,12 @@ export class PersonasService {
       .toPromise();
   }
 
-  async getUsuarioActual(email: string): Promise<Alumno | Profesor | null> {
+  async getUsuarioActual(_email?: string): Promise<Alumno | Profesor | null> {
     try {
-      const alumnos = await this.http.get<Alumno[]>(`${this.api}/alumno/`).toPromise();
-      const alumno = alumnos?.find(a => a.correo === email);
-      if (alumno) {
-        return alumno;
-      }
-
-      const profesores = await this.http.get<Profesor[]>(`${this.api}/profesor/`).toPromise();
-      return profesores?.find(p => p.correo === email) ?? null;
+      const respuesta = await this.http
+        .get<{ tipo: string; usuario: Alumno | Profesor }>(`${this.api}/auth/yo/`)
+        .toPromise();
+      return respuesta?.usuario ?? null;
     } catch (error) {
       console.error("Error al obtener el usuario actual:", error);
       return null;

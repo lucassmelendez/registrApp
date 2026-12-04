@@ -1,6 +1,8 @@
 // chek-qr-alumno.page.ts
-import { Component, OnInit } from '@angular/core';
-import { Barcode, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { Barcode, BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import jsQR from 'jsqr';
 import { AlertController , NavController} from '@ionic/angular';
 import { Geolocation } from '@capacitor/geolocation';
 import { AsistenciaService } from 'src/app/servicios/asistencia.service';
@@ -11,8 +13,16 @@ import { AsistenciaService } from 'src/app/servicios/asistencia.service';
   templateUrl: './chek-qr-alumno.page.html',
   styleUrls: ['./chek-qr-alumno.page.scss'],
 })
-export class ChekQRAlumnoPage implements OnInit {
+export class ChekQRAlumnoPage implements OnInit, OnDestroy {
+  @ViewChild('video', { static: true }) videoRef!: ElementRef<HTMLVideoElement>;
+
   isSupported = false;
+  escaneandoWeb = false;
+  errorWeb = '';
+  private stream: MediaStream | null = null;
+  private frameId: number | null = null;
+  private canvas: HTMLCanvasElement | null = null;
+  private sesionWeb = 0;
   barcodes: Barcode[] = [];
   userLat: number;
   userLng: number;
@@ -27,6 +37,13 @@ export class ChekQRAlumnoPage implements OnInit {
   ) {}
 
   ngOnInit() {
+    if (!Capacitor.isNativePlatform()) {
+      // En web el navegador pide el permiso de ubicación por sí mismo al escanear.
+      // Si no es contexto seguro se deja el botón activo para explicar el motivo.
+      this.isSupported = !!navigator.mediaDevices?.getUserMedia || !window.isSecureContext;
+      return;
+    }
+
     // Verificar si el escáner de código de barras es compatible
     BarcodeScanner.isSupported().then((result) => {
       this.isSupported = result.supported;
@@ -36,7 +53,20 @@ export class ChekQRAlumnoPage implements OnInit {
     this.requestLocationPermission();
   }
 
+  ngOnDestroy() {
+    this.detenerCamaraWeb();
+  }
+
+  ionViewWillLeave() {
+    this.detenerCamaraWeb();
+  }
+
   async scan(): Promise<void> {
+    if (!Capacitor.isNativePlatform()) {
+      await this.iniciarEscaneoWeb();
+      return;
+    }
+
     const granted = await this.requestPermissions();
     if (!granted) {
       this.presentAlert(
@@ -49,10 +79,17 @@ export class ChekQRAlumnoPage implements OnInit {
     const { barcodes } = await BarcodeScanner.scan();
     this.barcodes.push(...barcodes);
 
+    await this.procesarEscaneados();
+  }
+
+  private async procesarEscaneados(): Promise<void> {
     const correosEscaneados = this.barcodes.map((barcode) => barcode.displayValue);
     this.asistenciaService.actualizarCorreosEscaneados(correosEscaneados);
 
-    await this.obtenerUbicacion();
+    const ubicacionOk = await this.obtenerUbicacion();
+    if (!ubicacionOk && !Capacitor.isNativePlatform()) {
+      return;
+    }
     if (this.isDentroDelRango()) {
       this.presentAlert('Ubicación Correcta', 'Estás dentro del edificio de DuocUC');
       this.navCtrl.navigateForward(['/check-alumn']);
@@ -79,14 +116,133 @@ export class ChekQRAlumnoPage implements OnInit {
     }
   }
 
-  async obtenerUbicacion(): Promise<void> {
+  async obtenerUbicacion(): Promise<boolean> {
     try {
       const position = await Geolocation.getCurrentPosition();
       this.userLat = position.coords.latitude;
       this.userLng = position.coords.longitude;
+      return true;
     } catch (error) {
       console.error('Error al obtener ubicación:', error);
-      this.presentAlert('Error', 'No se pudo obtener la ubicación.');
+      this.presentAlert(
+        'Error',
+        Capacitor.isNativePlatform()
+          ? 'No se pudo obtener la ubicación.'
+          : 'No se pudo obtener la ubicación. Activa el permiso de ubicación del navegador.'
+      );
+      return false;
+    }
+  }
+
+  // ---- Escáner web (cámara del navegador + jsQR) ----
+
+  async iniciarEscaneoWeb(): Promise<void> {
+    if (this.escaneandoWeb) {
+      return;
+    }
+    this.errorWeb = '';
+
+    if (!window.isSecureContext) {
+      this.errorWeb = 'La cámara solo funciona en conexiones seguras (HTTPS).';
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.errorWeb = 'No se encontró una cámara disponible en este dispositivo.';
+      return;
+    }
+
+    const sesion = ++this.sesionWeb;
+    this.escaneandoWeb = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      });
+      if (sesion !== this.sesionWeb) {
+        // Se canceló mientras se esperaba el permiso.
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      this.stream = stream;
+      const video = this.videoRef.nativeElement;
+      video.setAttribute('playsinline', 'true');
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      this.frameId = requestAnimationFrame(() => this.leerFrame(sesion));
+    } catch (error) {
+      if (sesion !== this.sesionWeb) {
+        return;
+      }
+      console.error('Error al abrir la cámara:', error);
+      this.detenerCamaraWeb();
+      this.errorWeb = this.mensajeErrorCamara(error);
+    }
+  }
+
+  cancelarEscaneoWeb(): void {
+    this.detenerCamaraWeb();
+  }
+
+  private mensajeErrorCamara(error: unknown): string {
+    const nombre = (error as { name?: string } | null)?.name ?? '';
+    if (nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError' || nombre === 'SecurityError') {
+      return 'Permiso de cámara denegado. Actívalo en la configuración del navegador.';
+    }
+    if (nombre === 'NotFoundError' || nombre === 'DevicesNotFoundError' || nombre === 'OverconstrainedError') {
+      return 'No se encontró una cámara disponible en este dispositivo.';
+    }
+    return 'No se pudo abrir la cámara.';
+  }
+
+  private leerFrame(sesion: number): void {
+    if (sesion !== this.sesionWeb || !this.escaneandoWeb) {
+      return;
+    }
+    const video = this.videoRef.nativeElement;
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+      const canvas = this.canvas ?? (this.canvas = document.createElement('canvas'));
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imagen = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const codigo = jsQR(imagen.data, imagen.width, imagen.height, {
+          inversionAttempts: 'dontInvert',
+        });
+        if (codigo && codigo.data) {
+          this.detenerCamaraWeb();
+          void this.alEscanearWeb(codigo.data);
+          return;
+        }
+      }
+    }
+    this.frameId = requestAnimationFrame(() => this.leerFrame(sesion));
+  }
+
+  private async alEscanearWeb(texto: string): Promise<void> {
+    const barcode = {
+      format: BarcodeFormat.QrCode,
+      rawValue: texto,
+      displayValue: texto,
+    } as unknown as Barcode;
+    this.barcodes.push(barcode);
+    await this.procesarEscaneados();
+  }
+
+  private detenerCamaraWeb(): void {
+    this.sesionWeb++;
+    this.escaneandoWeb = false;
+    if (this.frameId !== null) {
+      cancelAnimationFrame(this.frameId);
+      this.frameId = null;
+    }
+    if (this.stream) {
+      this.stream.getTracks().forEach((track) => track.stop());
+      this.stream = null;
+    }
+    if (this.videoRef?.nativeElement) {
+      this.videoRef.nativeElement.srcObject = null;
     }
   }
 

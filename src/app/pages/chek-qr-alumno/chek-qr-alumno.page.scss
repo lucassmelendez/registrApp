@@ -31,3 +31,22 @@
   --min-height: 56px;
   --background: var(--ra-surface);
 }
+
+.camara {
+  margin-top: 20px;
+  padding: 12px;
+  overflow: hidden;
+
+  &[hidden] { display: none; }
+
+  &__video {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: cover;
+    border-radius: var(--ra-radius-sm);
+    background: var(--ra-ink);
+  }
+
+  &__cancel { margin-top: 12px; }
+}

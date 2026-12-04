@@ -22,6 +22,10 @@ export class QrProfePage implements OnInit, OnDestroy {
   constructor(private navCtrl: NavController, private http: HttpClient) {}
 
   ngOnInit() {
+    if (!localStorage.getItem('cursoIdSeleccionado')) {
+      this.navCtrl.navigateRoot('/cursos-qr');
+      return;
+    }
     this.actualizarQr();
     this.iniciarTemporizador();
 
@@ -32,8 +36,17 @@ export class QrProfePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.limpiarTemporizador();
+  }
+
+  ionViewWillLeave() {
+    this.limpiarTemporizador();
+  }
+
+  private limpiarTemporizador() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
+      this.intervalId = null;
     }
   }
 

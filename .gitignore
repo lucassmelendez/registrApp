@@ -71,3 +71,12 @@ Thumbs.db
 
 # Local compose secrets
 .env
+
+# Local-only files
+entorno/
+*.jks
+RegistrAppDJ/db.sqlite3
+RegistrAppDJ/staticfiles/
+__pycache__/
+*.pyc
+.env

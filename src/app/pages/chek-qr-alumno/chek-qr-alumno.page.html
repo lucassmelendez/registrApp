@@ -10,10 +10,22 @@
     <h1 class="page__title">Escanear QR</h1>
     <p class="page__lead">Apunta la cámara al código de la clase para registrar tu asistencia.</p>
 
-    <ion-button class="scan" expand="block" size="large" (click)="scan()" [disabled]="!isSupported">
+    <ion-button class="scan" expand="block" size="large" (click)="scan()" [disabled]="!isSupported || escaneandoWeb">
       <ion-icon name="scan" slot="start"></ion-icon>
       Escanear
     </ion-button>
+
+    <div class="panel camara" [hidden]="!escaneandoWeb">
+      <video #video class="camara__video" playsinline muted></video>
+      <ion-button class="camara__cancel" expand="block" fill="outline" color="dark" (click)="cancelarEscaneoWeb()">
+        Cancelar
+      </ion-button>
+    </div>
+
+    <p class="notice" *ngIf="errorWeb" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      {{ errorWeb }}
+    </p>
 
     <p class="notice" *ngIf="!isSupported" role="alert">
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
