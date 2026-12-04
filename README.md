@@ -182,6 +182,16 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Requisitos: JDK 17, el SDK de Android (`ANDROID_HOME`) y, para instalar desde la terminal, un celular
 con la depuración USB activa. También puedes copiar el APK al celular y abrirlo.
 
+**Lugar permitido para registrar asistencia.** Por defecto es el campus de Duoc UC, a 100 m a la redonda.
+Para probar desde otro lugar, defínelo al compilar (no se guarda en git):
+
+```bash
+CAMPUS_LAT=-33.5 CAMPUS_LNG=-70.5 CAMPUS_RADIO_M=200 npm run build:android
+```
+
+`CAMPUS_LAT` y `CAMPUS_LNG` van en grados y `CAMPUS_RADIO_M` en metros. Cada una es opcional.
+Solo aplica a la build de Android; la web usa los valores por defecto de `src/environments/campus.ts`.
+
 El proyecto Android está en `android/`. Las llaves de firma (`*.jks`) no se versionan en git (ver `.gitignore`):
 guarda la tuya en un lugar seguro.
 
