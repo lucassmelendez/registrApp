@@ -4,9 +4,10 @@ import { MateriaCurso } from 'src/app/model/materias'; // Importa la interfaz Ma
 import { Router } from '@angular/router'; 
 
 @Component({
-  selector: 'app-cursos-qr',
-  templateUrl: './cursos-qr.page.html',
-  styleUrls: ['./cursos-qr.page.scss'],
+    selector: 'app-cursos-qr',
+    templateUrl: './cursos-qr.page.html',
+    styleUrls: ['./cursos-qr.page.scss'],
+    standalone: false
 })
 export class CursosQRPage implements OnInit {
 

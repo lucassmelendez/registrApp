@@ -6,9 +6,10 @@ import { Profesor } from 'src/app/model/profesor';
 import { PersonasService } from 'src/app/servicios/personas.service';
 
 @Component({
-  selector: 'app-env-correo',
-  templateUrl: './env-correo.page.html',
-  styleUrls: ['./env-correo.page.scss'],
+    selector: 'app-env-correo',
+    templateUrl: './env-correo.page.html',
+    styleUrls: ['./env-correo.page.scss'],
+    standalone: false
 })
 export class EnvCorreoPage implements OnInit {
 

@@ -7,9 +7,10 @@ import { Alumno } from 'src/app/model/alumno';
 
 
 @Component({
-  selector: 'app-informe',
-  templateUrl: './informe.page.html',
-  styleUrls: ['./informe.page.scss'],
+    selector: 'app-informe',
+    templateUrl: './informe.page.html',
+    styleUrls: ['./informe.page.scss'],
+    standalone: false
 })
 export class InformePage implements OnInit {
   alumnos: Alumno[] = [];

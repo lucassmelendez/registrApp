@@ -5,9 +5,10 @@ import { MateriaCurso } from 'src/app/model/materias';
 import { AsistenciaCurso } from 'src/app/model/materias';
 
 @Component({
-  selector: 'app-materia-alumn',
-  templateUrl: './materia-alumn.page.html',
-  styleUrls: ['./materia-alumn.page.scss'],
+    selector: 'app-materia-alumn',
+    templateUrl: './materia-alumn.page.html',
+    styleUrls: ['./materia-alumn.page.scss'],
+    standalone: false
 })
 export class MateriaAlumnPage implements OnInit {
   materias: any[] = [];

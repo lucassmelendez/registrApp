@@ -4,9 +4,10 @@ import { Persona } from 'src/app/model/Persona';
 import { PersonasService } from 'src/app/servicios/personas.service';
 
 @Component({
-  selector: 'app-asis-alumn',
-  templateUrl: './asis-alumn.page.html',
-  styleUrls: ['./asis-alumn.page.scss'],
+    selector: 'app-asis-alumn',
+    templateUrl: './asis-alumn.page.html',
+    styleUrls: ['./asis-alumn.page.scss'],
+    standalone: false
 })
 export class AsisAlumnPage implements OnInit {
 

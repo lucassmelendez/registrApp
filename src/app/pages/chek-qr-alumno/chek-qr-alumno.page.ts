@@ -11,9 +11,10 @@ import { firstValueFrom } from 'rxjs';
 
 
 @Component({
-  selector: 'app-chek-qr-alumno',
-  templateUrl: './chek-qr-alumno.page.html',
-  styleUrls: ['./chek-qr-alumno.page.scss'],
+    selector: 'app-chek-qr-alumno',
+    templateUrl: './chek-qr-alumno.page.html',
+    styleUrls: ['./chek-qr-alumno.page.scss'],
+    standalone: false
 })
 export class ChekQRAlumnoPage implements OnInit, OnDestroy {
   @ViewChild('video', { static: true }) videoRef!: ElementRef<HTMLVideoElement>;

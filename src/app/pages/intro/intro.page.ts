@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { NavController } from '@ionic/angular';
 @Component({
-  selector: 'app-intro',
-  templateUrl: './intro.page.html',
-  styleUrls: ['./intro.page.scss'],
+    selector: 'app-intro',
+    templateUrl: './intro.page.html',
+    styleUrls: ['./intro.page.scss'],
+    standalone: false
 })
 export class IntroPage implements OnInit {
 

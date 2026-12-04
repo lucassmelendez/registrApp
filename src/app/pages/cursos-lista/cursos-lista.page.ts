@@ -3,9 +3,10 @@ import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 import { MateriaCurso } from 'src/app/model/materias';
 
 @Component({
-  selector: 'app-cursos-lista',
-  templateUrl: './cursos-lista.page.html',
-  styleUrls: ['./cursos-lista.page.scss'],
+    selector: 'app-cursos-lista',
+    templateUrl: './cursos-lista.page.html',
+    styleUrls: ['./cursos-lista.page.scss'],
+    standalone: false
 })
 export class CursosListaPage implements OnInit {
 

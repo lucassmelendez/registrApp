@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'app-home-alumno',
-  templateUrl: './home-alumno.page.html',
-  styleUrls: ['./home-alumno.page.scss'],
+    selector: 'app-home-alumno',
+    templateUrl: './home-alumno.page.html',
+    styleUrls: ['./home-alumno.page.scss'],
+    standalone: false
 })
 export class HomeAlumnoPage implements OnInit {
 

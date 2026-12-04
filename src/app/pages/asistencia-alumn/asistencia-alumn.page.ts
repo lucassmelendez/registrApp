@@ -9,9 +9,10 @@ import { ApiMateriasService } from 'src/app/servicios/api-materias.service';
 const SEGUNDOS_ENTRE_CONSULTAS = 4;
 
 @Component({
-  selector: 'app-asistencia-alumn',
-  templateUrl: './asistencia-alumn.page.html',
-  styleUrls: ['./asistencia-alumn.page.scss'],
+    selector: 'app-asistencia-alumn',
+    templateUrl: './asistencia-alumn.page.html',
+    styleUrls: ['./asistencia-alumn.page.scss'],
+    standalone: false
 })
 export class AsistenciaAlumnPage implements OnInit, OnDestroy {
   students: AlumnoConPresente[] = [];

@@ -5,9 +5,10 @@ import { CrudAPIService } from 'src/app/servicios/crud-api.service';
 import { Alumno } from 'src/app/model/alumno';
 
 @Component({
-  selector: 'app-por-asistencia-curso',
-  templateUrl: './por-asistencia-curso.page.html',
-  styleUrls: ['./por-asistencia-curso.page.scss'],
+    selector: 'app-por-asistencia-curso',
+    templateUrl: './por-asistencia-curso.page.html',
+    styleUrls: ['./por-asistencia-curso.page.scss'],
+    standalone: false
 })
 export class PorAsistenciaCursoPage implements OnInit {
   materia: MateriaCurso[] = [];

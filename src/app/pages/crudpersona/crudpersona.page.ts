@@ -4,9 +4,10 @@ import { Persona } from 'src/app/model/Persona';
 import { PersonasService } from 'src/app/servicios/personas.service';
 
 @Component({
-  selector: 'app-crudpersona',
-  templateUrl: './crudpersona.page.html',
-  styleUrls: ['./crudpersona.page.scss'],
+    selector: 'app-crudpersona',
+    templateUrl: './crudpersona.page.html',
+    styleUrls: ['./crudpersona.page.scss'],
+    standalone: false
 })
 export class CrudpersonaPage implements OnInit {
 

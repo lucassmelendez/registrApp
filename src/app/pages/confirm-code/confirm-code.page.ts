@@ -3,9 +3,10 @@ import { ActivatedRoute } from '@angular/router';
 import { NavController, AlertController, MenuController } from '@ionic/angular';
 import { PersonasService } from 'src/app/servicios/personas.service'; 
 @Component({
-  selector: 'app-confirm-code',
-  templateUrl: './confirm-code.page.html',
-  styleUrls: ['./confirm-code.page.scss'],
+    selector: 'app-confirm-code',
+    templateUrl: './confirm-code.page.html',
+    styleUrls: ['./confirm-code.page.scss'],
+    standalone: false
 })
 export class ConfirmCodePage implements OnInit {
 
